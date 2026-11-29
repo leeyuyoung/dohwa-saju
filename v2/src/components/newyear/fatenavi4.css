@@ -294,7 +294,7 @@
   content: "";
   position: absolute;
   width: 6px;
-  height: 6px;
+  height: 12px;
   background: rgb(28 28 28 / 0.7);
   transform: rotate(45deg);
 }
@@ -649,6 +649,16 @@
   background: #d4521c;
 }
 
+.ny-premium-toc-part-note {
+  margin: -0.35rem 0 0.15rem 1rem;
+  color: rgb(28 28 28 / 0.48);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
 .ny-premium-toc-chapters {
   display: flex;
   flex-direction: column;
@@ -658,11 +668,10 @@
   list-style: none;
 }
 
-.ny-premium-toc-chapters li {
-  display: grid;
-  grid-template-columns: 1.55rem 1fr;
-  gap: 0.4rem;
-  align-items: baseline;
+.ny-premium-toc-chapters > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
   color: #333;
   font-size: 0.86rem;
   font-weight: 500;
@@ -671,12 +680,82 @@
   word-break: keep-all;
 }
 
+.ny-premium-toc-chapter-btn {
+  display: grid;
+  grid-template-columns: 1.55rem minmax(0, 1fr) 1rem;
+  gap: 0.4rem;
+  align-items: baseline;
+  width: 100%;
+  margin: 0;
+  padding: 0.15rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ny-premium-toc-chapter-btn:hover .ny-premium-toc-chapter-title {
+  color: #d4521c;
+}
+
+.ny-premium-toc-chapter-title {
+  min-width: 0;
+}
+
+.ny-premium-toc-chevron {
+  color: rgb(28 28 28 / 0.38);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+}
+
+.ny-premium-toc-chapters > li.is-open .ny-premium-toc-chapter-title {
+  color: #d4521c;
+  font-weight: 700;
+}
+
+.ny-premium-toc-chapters > li.is-open .ny-premium-toc-chevron {
+  color: #d4521c;
+}
+
 .ny-premium-toc-num {
   color: #666;
   font-size: 0.78rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
+}
+
+.ny-premium-toc-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin: 0 0 0.35rem;
+  padding: 0.45rem 0.2rem 0.55rem 1.95rem;
+  list-style: none;
+  border-left: 1px solid rgb(212 82 28 / 0.22);
+  margin-left: 0.55rem;
+}
+
+.ny-premium-toc-sections li {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  gap: 0.25rem;
+  align-items: baseline;
+  color: rgb(28 28 28 / 0.72);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.ny-premium-toc-section-num {
+  color: rgb(28 28 28 / 0.42);
+  font-variant-numeric: tabular-nums;
 }
 
 .ny-premium-compare {
@@ -770,7 +849,7 @@
   margin-bottom: 0;
   padding: 1.15rem 0.7rem 1.2rem;
   gap: 0.6rem;
-  justify-content: flex-start;
+  justify-content: space-between;
   background: #dedad3;
   color: rgb(28 28 28 / 0.48);
   border: 1px solid rgb(28 28 28 / 0.1);
@@ -843,6 +922,40 @@
   color: #1c1c1c;
   font-size: 0.84rem;
   font-weight: 700;
+}
+
+.ny-premium-compare-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.ny-premium-compare-foot-lead {
+  color: #1c1c1c;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+}
+
+.ny-premium-compare-foot-mark {
+  padding: 0 0.12em;
+  background: linear-gradient(180deg, transparent 62%, rgb(212 82 28 / 0.28) 62%);
+  color: inherit;
+  font: inherit;
+}
+
+.ny-premium-compare-foot-sub {
+  color: rgb(28 28 28 / 0.72);
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
 }
 
 .ny-premium-trust {
@@ -1535,12 +1648,17 @@
   background: linear-gradient(180deg, rgb(252 251 249 / 0) 0%, rgb(252 251 249 / 0.92) 40%, #fcfbf9 72%);
 }
 
+.ny-premium:has(.ny-report) .ny-main {
+  animation: none;
+  transform: none;
+}
+
 .ny-premium .ny-afterpay {
   display: flex;
   min-height: calc(100dvh - 1rem);
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   padding: 3.75rem 1.35rem 6.5rem;
   text-align: left;
   font-family: var(--font-gothic), "Pretendard", "Apple SD Gothic Neo", sans-serif;
@@ -1945,7 +2063,7 @@
 .ny-premium-checkout-pack {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 0.75rem;
   width: 100%;
   padding: 1rem 0.95rem;
@@ -2193,4 +2311,787 @@
 .ny-premium:has(.ny-admin) .ny-main {
   padding-top: 0.5rem;
   padding-bottom: 2.5rem;
+}
+
+/* —— 유료 리포트: 카드 없이 타이포·간격·원국 시각화 —— */
+.ny-premium .ny-report {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+  padding-bottom: 3rem;
+}
+
+.ny-premium .ny-report-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 0.5rem;
+}
+
+.ny-premium .ny-report-hero-title {
+  margin: 0;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: clamp(1.85rem, 6.5vw, 2.55rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-hero-meta,
+.ny-premium .ny-report-hero-line {
+  margin: 0;
+  color: rgb(28 28 28 / 0.58);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+
+.ny-premium .ny-report-dot {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 0.55rem 0.15rem;
+  border-radius: 50%;
+  background: rgb(212 82 28 / 0.7);
+  vertical-align: middle;
+}
+
+
+.ny-premium .ny-report-glossary {
+  padding: 0.95rem 1rem 1rem;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at top right, rgb(212 82 28 / 0.08), transparent 42%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.36));
+  box-shadow:
+    inset 0 0 0 1px rgb(28 28 28 / 0.05),
+    0 10px 24px rgb(28 28 28 / 0.04);
+}
+
+.ny-premium .ny-report-glossary summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-glossary-summary-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ny-premium .ny-report-glossary-summary-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  background: rgb(212 82 28 / 0.12);
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.ny-premium .ny-report-glossary-summary-sub {
+  color: rgb(28 28 28 / 0.5);
+  font-family: var(--font-gothic), "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.ny-premium .ny-report-glossary summary::-webkit-details-marker {
+  display: none;
+}
+
+.ny-premium .ny-report-glossary summary::after {
+  content: "+";
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  color: #d4521c;
+  font-size: 1rem;
+}
+
+.ny-premium .ny-report-glossary[open] summary::after {
+  content: "−";
+}
+
+.ny-premium .ny-report-glossary-body {
+  padding-top: 0.95rem;
+}
+
+.ny-premium .ny-report-glossary-note {
+  margin: 0 0 0.85rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.58);
+  color: rgb(28 28 28 / 0.48);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.ny-premium .ny-report-glossary-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.52);
+}
+
+.ny-premium .ny-report-glossary-search-icon {
+  flex: 0 0 auto;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.ny-premium .ny-report-glossary-search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1c1c1c;
+  font: inherit;
+  outline: none;
+}
+
+.ny-premium .ny-report-glossary-search-input::placeholder {
+  color: rgb(28 28 28 / 0.36);
+}
+
+.ny-premium .ny-report-glossary-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ny-premium .ny-report-glossary-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.75rem 0.8rem;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.58);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ny-premium .ny-report-glossary-result-term {
+  color: #1c1c1c;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ny-premium .ny-report-glossary-result-summary,
+.ny-premium .ny-report-glossary-empty {
+  color: rgb(28 28 28 / 0.58);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.ny-premium .ny-report-glossary-empty {
+  margin: 0;
+  padding: 0.2rem 0.1rem 0;
+}
+
+.ny-premium .ny-report-glossary-text {
+  padding: 0.15rem 0.1rem 0;
+  color: rgb(28 28 28 / 0.74);
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+.ny-premium .ny-report-glossary-h2 {
+  margin: 1.4rem 0 0.6rem;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-glossary-h4 {
+  margin: 0.95rem 0 0.3rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-glossary-p {
+  margin: 0.2rem 0 0.7rem;
+  color: rgb(28 28 28 / 0.74);
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+.ny-premium .ny-report-glossary-table-wrap {
+  overflow-x: auto;
+  margin: 0.65rem 0 1rem;
+}
+
+.ny-premium .ny-report-glossary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+
+.ny-premium .ny-report-glossary-table th,
+.ny-premium .ny-report-glossary-table td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid rgb(28 28 28 / 0.08);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ny-premium .ny-report-glossary-table th {
+  color: #1c1c1c;
+  font-weight: 700;
+  background: rgb(28 28 28 / 0.03);
+}
+
+.ny-premium .ny-report-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.ny-premium .ny-report-visual-kicker {
+  margin: 0 0 0.8rem;
+  color: #d4521c;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.ny-premium .ny-report-pillars-wrap,
+.ny-premium .ny-report-elements-wrap {
+  width: calc(100% + 2rem);
+  margin-left: -1rem;
+  margin-right: -1rem;
+  padding: 1rem 1rem 1.05rem;
+  border-radius: 0;
+  background: rgb(255 255 255 / 0.38);
+  box-shadow: none;
+}
+
+.ny-premium .ny-report-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.ny-premium .ny-report-pillar {
+  position: relative;
+  padding: 0.8rem 0.45rem 0.65rem;
+  text-align: center;
+}
+
+.ny-premium .ny-report-pillar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(212 82 28 / 0.07), rgb(255 255 255 / 0));
+  pointer-events: none;
+}
+
+.ny-premium .ny-report-pillar-label {
+  position: relative;
+  margin: 0 0 0.18rem;
+  color: rgb(28 28 28 / 0.45);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.ny-premium .ny-report-pillar-help {
+  position: relative;
+  margin: 0 0 0.45rem;
+  color: rgb(28 28 28 / 0.34);
+  font-size: 0.6rem;
+  line-height: 1.3;
+}
+
+.ny-premium .ny-report-pillar-glyph {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 0.1rem;
+  margin: 0;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-pillar-god {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.42rem;
+  margin: 0.45rem 0 0;
+  color: rgb(28 28 28 / 0.5);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.ny-premium .ny-report-pillar-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(212 82 28 / 0.65);
+}
+
+.ny-premium .ny-report-elements {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.ny-premium .ny-report-element-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.32rem;
+}
+
+.ny-premium .ny-report-element-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #1c1c1c;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ny-premium .ny-report-element-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.ny-premium .ny-report-element-label {
+  line-height: 1.2;
+}
+
+.ny-premium .ny-report-element-desc {
+  color: rgb(28 28 28 / 0.42);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.ny-premium .ny-report-element-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+
+.ny-premium .ny-report-element-count {
+  min-width: 1.75rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgb(28 28 28 / 0.06);
+  color: rgb(28 28 28 / 0.62);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.ny-premium .ny-report-element-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(28 28 28 / 0.08);
+}
+
+.ny-premium .ny-report-element-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d4521c, #e87a3a);
+}
+
+
+.ny-premium .ny-report-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.ny-premium .ny-report-toc-kicker,
+.ny-premium .ny-report-part-kicker {
+  margin: 0 0 0.35rem;
+  color: #d4521c;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ny-premium .ny-report-toc-part-title {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ny-premium .ny-report-toc-list li + li {
+  margin-top: 0.35rem;
+}
+
+.ny-premium .ny-report-toc-list a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  color: rgb(28 28 28 / 0.72);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.ny-premium .ny-report-toc-list a:hover {
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-toc-num {
+  flex: 0 0 auto;
+  color: #d4521c;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+
+.ny-premium .ny-report-part {
+  margin: 1.5rem 0 0.25rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgb(28 28 28 / 0.12);
+}
+
+.ny-premium .ny-report-part-title {
+  margin: 0;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: clamp(1.35rem, 4.5vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-chapter {
+  margin-top: 2.25rem;
+  padding-top: 0.25rem;
+}
+
+.ny-premium .ny-report-chapter-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem 1rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+
+.ny-premium .ny-report-chapter-num {
+  margin: 0;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: clamp(2.6rem, 10vw, 3.4rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: rgb(212 82 28 / 0.22);
+}
+
+.ny-premium .ny-report-chapter-title {
+  margin: 0;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: clamp(1.35rem, 4.8vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-chapter-label {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: rgb(28 28 28 / 0.42);
+  font-family: var(--font-gothic), "Pretendard", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.ny-premium .ny-report-chapter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.65rem;
+}
+
+.ny-premium .ny-report-section-title {
+  display: flex;
+  gap: 0.55rem;
+  align-items: baseline;
+  margin: 0 0 0.7rem;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-section-num {
+  color: #d4521c;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-premium .ny-report-p {
+  margin: 0;
+  color: rgb(28 28 28 / 0.78);
+  font-size: 0.98rem;
+  line-height: 1.85;
+}
+
+.ny-premium .ny-report-p + .ny-report-p {
+  margin-top: 0.85rem;
+}
+
+.ny-premium .ny-report-foot {
+  margin-top: 1rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgb(28 28 28 / 0.1);
+}
+
+.ny-premium .ny-report-glossary-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  padding: 0;
+  border: 1px solid rgb(28 28 28 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.56);
+  color: rgb(92 79 70 / 0.88);
+  font-size: 1rem;
+  box-shadow: 0 10px 24px rgb(28 28 28 / 0.08);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.ny-premium .ny-report-glossary-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+.ny-premium .ny-report-glossary-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgb(28 28 28 / 0.2);
+}
+
+.ny-premium .ny-report-glossary-modal-panel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 24rem);
+  max-height: min(72vh, 32rem);
+  overflow: auto;
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgb(250 249 246 / 0.96);
+  box-shadow: 0 18px 40px rgb(28 28 28 / 0.18);
+}
+
+.ny-premium .ny-report-glossary-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.ny-premium .ny-report-glossary-modal-title {
+  margin: 0;
+  color: #1c1c1c;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.ny-premium .ny-report-glossary-modal-close {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(28 28 28 / 0.06);
+  color: rgb(28 28 28 / 0.7);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ny-premium .ny-report-disclaimer {
+  margin: 0;
+  color: rgb(28 28 28 / 0.45);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 420px) {
+  .ny-premium .ny-report-pillar-glyph {
+    font-size: 1.2rem;
+  }
+
+  .ny-premium .ny-report-pillar-god {
+    font-size: 0.62rem;
+  }
+}
+
+.ny-premium .ny-report-hero-top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.ny-premium .ny-report-pdf-btn {
+  flex: 0 0 auto;
+  height: 2.25rem;
+  padding: 0 0.95rem;
+  border: 1px solid rgb(28 28 28 / 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: #1c1c1c;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.ny-premium .ny-report-pdf-btn:hover {
+  border-color: #d4521c;
+  color: #d4521c;
+}
+
+.ny-premium .ny-report-pdf-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+@media print {
+  .ny-premium .ny-header,
+  .ny-premium .ny-footer,
+  .ny-premium .ny-sticky-cta,
+  .ny-premium .ny-report-pdf-btn,
+  .ny-premium .ny-report-glossary-fab,
+  .ny-premium .ny-report-toc {
+    display: none !important;
+  }
+
+  .ny-premium.ny,
+  .ny-premium .ny-frame,
+  .ny-premium .ny-main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .ny-premium .ny-report {
+    gap: 1.75rem;
+    padding-bottom: 0;
+  }
+
+  .ny-premium .ny-print-hide {
+    display: none !important;
+  }
+
+  .ny-premium .ny-report-part {
+    break-before: page;
+    break-after: avoid;
+  }
+
+  .ny-premium .ny-report > div:first-of-type > .ny-report-part {
+    break-before: auto;
+  }
+
+  .ny-premium .ny-report-chapter {
+    break-before: page;
+  }
+
+  .ny-premium .ny-report > div:first-of-type > .ny-report-chapter:first-of-type {
+    break-before: auto;
+  }
+
+  .ny-premium .ny-report-chapter-head,
+  .ny-premium .ny-report-section-title {
+    break-after: avoid;
+  }
+
+  .ny-premium .ny-report-section {
+    break-inside: avoid;
+  }
+
+  .ny-premium .ny-report-p {
+    color: #1c1c1c !important;
+  }
+
+  .ny-premium .ny-report-element-fill {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
 }
