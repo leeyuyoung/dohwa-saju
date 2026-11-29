@@ -3085,6 +3085,27 @@
     color: #1c1c1c !important;
   }
 
+  .ny-premium .ny-report-glossary {
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .ny-premium .ny-report-glossary summary {
+    margin-bottom: 0.6rem;
+  }
+
+  .ny-premium .ny-report-glossary summary::after,
+  .ny-premium .ny-report-glossary-search,
+  .ny-premium .ny-report-glossary-modal {
+    display: none !important;
+  }
+
+  .ny-premium .ny-report-glossary-body {
+    display: block !important;
+    padding-top: 0 !important;
+  }
+
   .ny-premium .ny-report-element-fill {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
