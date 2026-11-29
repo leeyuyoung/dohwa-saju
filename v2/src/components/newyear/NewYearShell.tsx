@@ -17,6 +17,8 @@ export function NewYearShell({
   theme = "hanji",
   /** 헤더(로고) 뒤에 깔 이미지. 정보입력 등에서 사용. */
   headerBanner,
+  /** 로고와 같은 줄 오른쪽 (예: PDF 저장) */
+  headerAction,
 }: {
   children: ReactNode;
   showHeader?: boolean;
@@ -25,13 +27,14 @@ export function NewYearShell({
   tone?: "navy" | "ink";
   theme?: FateNaviThemeId;
   headerBanner?: string;
+  headerAction?: ReactNode;
 }) {
   const config = themeOf(theme);
   return (
     <div className={`ny${tone === "ink" ? " ny-ink" : ""} ${config.shellClass}`.trim()}>
       <div className="ny-frame">
         {showHeader && (
-          <header className={`ny-header${headerBanner ? " ny-header-banner" : ""}`}>
+          <header className={`ny-header${headerBanner ? " ny-header-banner" : ""}${headerAction ? " ny-header-with-action" : ""}`}>
             {headerBanner ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={headerBanner} alt="" className="ny-header-banner-img" aria-hidden />
@@ -55,6 +58,7 @@ export function NewYearShell({
                 config.brand
               )}
             </Link>
+            {headerAction ? <div className="ny-header-action ny-print-hide">{headerAction}</div> : null}
           </header>
         )}
         <main className="ny-main">{children}</main>

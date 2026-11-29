@@ -116,7 +116,12 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
                 <s>{formatPrice(NEWYEAR_LIST_PRICE)}</s>
                 {formatPrice(NEWYEAR_REPORT_PRICE)}
               </span>
-              <span className="ny-premium-price-note">5만자 이상의 미친 분량</span>
+              <span className="ny-premium-price-note">
+                <span>
+                  약 <span className="ny-premium-price-note-accent">50장</span>의 미친 분량
+                </span>
+                <span className="ny-premium-price-note-sub">5만자 이상</span>
+              </span>
             </p>
           </section>
 
@@ -183,6 +188,10 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
             <p className="ny-premium-trust-close">
               <span className="ny-premium-trust-mark">현장의 경험</span>을 알고리즘에 담았습니다.
             </p>
+            <div className="ny-premium-trust-art ny-premium-trust-art-close">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/fatenavi4/trust-masters.jpg" alt="" />
+            </div>
           </section>
 
           <section className="ny-premium-compare" aria-label="비교">

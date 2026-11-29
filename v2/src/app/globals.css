@@ -34,6 +34,8 @@
   --font-gothic: "Pretendard Variable", Pretendard, var(--font-noto-sans-kr), system-ui, sans-serif;
   --font-display: var(--font-cormorant), var(--font-noto-serif-kr), serif;
   --font-brush: var(--font-classic-kr), var(--font-noto-serif-kr), serif;
+  --font-brush-pen: var(--font-brush-script), var(--font-classic-kr), serif;
+  --font-hogook-brush: var(--font-hogook), var(--font-brush-script), cursive;
   --font-eerie: var(--font-classic-kr), var(--font-noto-serif-kr), serif;
   --font-hand: var(--font-handwriting), var(--font-noto-serif-kr), serif;
   --font-cute: var(--font-gaegu), var(--font-handwriting), cursive;

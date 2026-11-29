@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { NewYearReportScreen } from "@/components/newyear/NewYearReportScreen";
 import { NewYearShell } from "@/components/newyear/NewYearShell";
+import { ReportPdfButton } from "@/components/newyear/ReportPdfButton";
 import { ReportWaiting } from "@/components/result/ReportWaiting";
 import { NEWYEAR_CHECKOUT_OPEN, PRODUCT_NEWYEAR, productOf } from "@/lib/constants/newyear";
 import { TOKEN_PATTERN } from "@/lib/server/analysis";
@@ -28,9 +29,13 @@ export default async function NewYearReportPage({ params }: { params: Promise<{ 
   if (productOf(record) !== PRODUCT_NEWYEAR) redirect(record.paidAt ? `/report/${token}` : `/result/${token}`);
   if (record.paidAt === null) {
     if (!NEWYEAR_CHECKOUT_OPEN) {
+      const preview = previewNewYearReportView(record);
       return (
-        <NewYearShell theme="premium">
-          <NewYearReportScreen report={previewNewYearReportView(record)} />
+        <NewYearShell
+          theme="premium"
+          headerAction={<ReportPdfButton fileName={`${preview.name}님_종합리포트`} />}
+        >
+          <NewYearReportScreen report={preview} />
         </NewYearShell>
       );
     }
@@ -57,7 +62,10 @@ export default async function NewYearReportPage({ params }: { params: Promise<{ 
   }
 
   return (
-    <NewYearShell theme="premium">
+    <NewYearShell
+      theme="premium"
+      headerAction={<ReportPdfButton fileName={`${report.name}님_종합리포트`} />}
+    >
       <NewYearReportScreen report={report} />
     </NewYearShell>
   );

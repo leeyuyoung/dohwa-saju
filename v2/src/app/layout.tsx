@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Noto_Sans_KR, Noto_Serif_KR, Song_Myung } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Nanum_Brush_Script,
+  Noto_Sans_KR,
+  Noto_Serif_KR,
+  Song_Myung,
+} from "next/font/google";
 import localFont from "next/font/local";
 import { AttributionCapture } from "@/components/analytics/AttributionCapture";
 import { KarrotPixel } from "@/components/analytics/KarrotPixel";
@@ -38,6 +44,24 @@ const notoSansKr = Noto_Sans_KR({
 const classicKr = Song_Myung({
   variable: "--font-classic-kr",
   weight: "400",
+});
+
+/** 나눔 붓글씨 — 표지 타이틀 (정통 붓펜, OFL) */
+const brushScript = Nanum_Brush_Script({
+  variable: "--font-brush-script",
+  weight: "400",
+  subsets: ["latin"],
+  preload: false,
+});
+
+/** 호국체 — 국방부 무료 배포, 웹·상업 이용 가능 (fonts/hogook/LICENSE.txt) */
+const hogook = localFont({
+  src: [
+    { path: "./fonts/hogook/Hogook-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/hogook/Hogook-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-hogook",
+  preload: false,
 });
 
 /** 클로바 나눔손글씨 성실체(OFL, 라이선스는 fonts/OFL.txt). 예약 글꼴명 조항 때문에 글자를 덜어 내지 않고 원본 그대로 쓴다. */
@@ -89,7 +113,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ko"
-      className={`${notoSerifKr.variable} ${notoSansKr.variable} ${classicKr.variable} ${handwriting.variable} ${cormorant.variable} ${cuteHand.variable} h-full antialiased`}
+      className={`${notoSerifKr.variable} ${notoSansKr.variable} ${classicKr.variable} ${brushScript.variable} ${hogook.variable} ${handwriting.variable} ${cormorant.variable} ${cuteHand.variable} h-full antialiased`}
     >
       <head>
         {/* Meta Pixel Code — head 안에 설치 (메타 가이드와 동일) */}

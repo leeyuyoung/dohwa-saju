@@ -1,9 +1,7 @@
  "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { NEWYEAR_RESULT_TITLE } from "@/lib/constants/newyear";
 import type { NewYearReportView, NewYearSajuChapterView } from "@/lib/server/newyearView";
-import { ReportPdfButton } from "./ReportPdfButton";
 type Subsection = { index: number; title: string; paragraphs: string[] };
 type ReportPart = { id: string; title: string; from: number; to: number };
 type GlossaryEntry = { term: string; summary: string };
@@ -181,11 +179,26 @@ function ChapterBlock({ chapter }: { chapter: NewYearSajuChapterView }) {
     </section>
   );
 }
+function ReportVisualTitle({ children }: { children: string }) {
+  return (
+    <div className="ny-report-visual-title">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="ny-report-visual-title-frame"
+        src="/images/fatenavi4/daewoon-period-frame.png"
+        alt=""
+        aria-hidden
+      />
+      <p className="ny-report-visual-title-text">{children}</p>
+    </div>
+  );
+}
+
 function ElementBars({ elements }: { elements: { label: string; count: number }[] }) {
   const max = Math.max(1, ...elements.map((e) => e.count));
   return (
     <section className="ny-report-elements-wrap" aria-label="오행 분포">
-      <p className="ny-report-visual-kicker">오행 분포</p>
+      <ReportVisualTitle>오행 분포</ReportVisualTitle>
       <div className="ny-report-elements">
         {elements.map((el) => {
           const style = ELEMENT_STYLE[el.label] ?? ELEMENT_STYLE["흙"];
@@ -217,7 +230,7 @@ function PillarStrip({ pillars }: { pillars: NewYearReportView["pillars"] }) {
   if (pillars.length === 0) return null;
   return (
     <section className="ny-report-pillars-wrap" aria-label="사주 원국">
-      <p className="ny-report-visual-kicker">사주 원국</p>
+      <ReportVisualTitle>사주 원국</ReportVisualTitle>
       <div className="ny-report-pillars">
         {pillars.map((p) => (
           <div key={p.label} className="ny-report-pillar">
@@ -247,11 +260,111 @@ function daewoonRatingTone(rating: string): "good" | "ok" | "warn" | "mixed" | "
   return "plain";
 }
 
+function daewoonRatingScore(rating: string): number {
+  if (rating === "유리") return 86;
+  if (rating === "혼재") return 58;
+  if (rating === "보통") return 44;
+  if (rating === "주의") return 22;
+  return 40;
+}
+
+function daewoonAgeLabel(age: string): string {
+  const m = age.match(/^(\d+)/);
+  return m ? `${m[1]}세` : age;
+}
+
+function daewoonBlurb(row: NewYearReportView["daewoonTable"][number], kind: "best" | "worst"): string {
+  if (kind === "best") {
+    if (row.rating === "유리") return `${row.ganji} · ${row.tenGod}. 힘이 붙고 흐름이 열리는 시기입니다.`;
+    return `${row.ganji} · ${row.tenGod}. 상대적으로 운의 결이 가장 부드러운 구간입니다.`;
+  }
+  if (row.rating === "주의") return `${row.ganji} · ${row.tenGod}. 속도를 낮추고 선택지를 줄여야 하는 시기입니다.`;
+  return `${row.ganji} · ${row.tenGod}. 상대적으로 운의 기복이 큰 구간입니다.`;
+}
+
 function DaewoonTable({ rows }: { rows: NewYearReportView["daewoonTable"] }) {
   if (rows.length === 0) return null;
+
+  const scored = rows.map((row, index) => ({ row, index, score: daewoonRatingScore(row.rating) }));
+  const best = [...scored].sort((a, b) => b.score - a.score || a.index - b.index)[0]!;
+  const worst = [...scored].sort((a, b) => a.score - b.score || a.index - b.index)[0]!;
+
+  const chartW = 320;
+  const chartH = 148;
+  const padX = 18;
+  const padTop = 18;
+  const padBottom = 28;
+  const plotW = chartW - padX * 2;
+  const plotH = chartH - padTop - padBottom;
+  const points = scored.map((item, i) => {
+    const x = padX + (scored.length === 1 ? plotW / 2 : (i / (scored.length - 1)) * plotW);
+    const y = padTop + plotH - (Math.min(100, Math.max(0, item.score)) / 100) * plotH;
+    return { ...item, x, y };
+  });
+  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const areaPath = `${linePath} L${points[points.length - 1]!.x.toFixed(1)} ${padTop + plotH} L${points[0]!.x.toFixed(1)} ${padTop + plotH} Z`;
+
   return (
     <section className="ny-report-daewoon-wrap" aria-label="대운 한눈에 보기">
-      <p className="ny-report-visual-kicker">대운 한눈에 보기</p>
+      <ReportVisualTitle>대운 한눈에 보기</ReportVisualTitle>
+
+      <div className="ny-report-daewoon-highlights">
+        <article className="ny-report-daewoon-card">
+          <span className="ny-report-daewoon-card-tag is-best">가장 좋은 대운</span>
+          <h3 className="ny-report-daewoon-card-age">{best.row.age}</h3>
+          <p className="ny-report-daewoon-card-body">{daewoonBlurb(best.row, "best")}</p>
+        </article>
+        <article className="ny-report-daewoon-card">
+          <span className="ny-report-daewoon-card-tag is-worst">가장 낮은 대운</span>
+          <h3 className="ny-report-daewoon-card-age">{worst.row.age}</h3>
+          <p className="ny-report-daewoon-card-body">{daewoonBlurb(worst.row, "worst")}</p>
+        </article>
+      </div>
+
+      <div className="ny-report-daewoon-chart-block">
+        <p className="ny-report-daewoon-chart-title">대운 흐름</p>
+        <svg
+          className="ny-report-daewoon-chart"
+          viewBox={`0 0 ${chartW} ${chartH}`}
+          role="img"
+          aria-label="대운 등급 흐름 그래프"
+        >
+          <defs>
+            <linearGradient id="ny-daewoon-area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgb(60 55 50 / 0.22)" />
+              <stop offset="100%" stopColor="rgb(60 55 50 / 0)" />
+            </linearGradient>
+          </defs>
+          {points.map((p) => (
+            <line
+              key={`grid-${p.index}`}
+              x1={p.x}
+              y1={padTop}
+              x2={p.x}
+              y2={padTop + plotH}
+              className="ny-report-daewoon-chart-grid"
+            />
+          ))}
+          <line
+            x1={padX}
+            y1={padTop + plotH}
+            x2={padX + plotW}
+            y2={padTop + plotH}
+            className="ny-report-daewoon-chart-axis"
+          />
+          <path d={areaPath} fill="url(#ny-daewoon-area)" />
+          <path d={linePath} className="ny-report-daewoon-chart-line" />
+          {points.map((p) => (
+            <g key={`pt-${p.index}`}>
+              <circle cx={p.x} cy={p.y} r="3.2" className="ny-report-daewoon-chart-dot" />
+              <text x={p.x} y={chartH - 8} textAnchor="middle" className="ny-report-daewoon-chart-label">
+                {daewoonAgeLabel(p.row.age)}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+
       <div className="ny-report-daewoon-scroll">
         <table className="ny-report-daewoon-table">
           <thead>
@@ -534,17 +647,28 @@ export function NewYearReportScreen({ report }: { report: NewYearReportView }) {
   };
   return (
     <article className="ny-report">
-      <header className="ny-report-hero">
-        <div className="ny-report-hero-top">
-          <ReportPdfButton fileName={`${report.name}님_종합리포트`} />
+      <section className="ny-report-cover" aria-label="리포트 표지">
+        <div className="ny-report-cover-stage">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ny-report-cover-art" src="/images/fatenavi4/report-cover.jpg" alt="" />
+          <div className="ny-report-cover-plate">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="ny-report-cover-plate-frame"
+              src="/images/fatenavi4/report-cover-frame.png"
+              alt=""
+              aria-hidden
+            />
+            <p className="ny-report-cover-kicker">{report.name}님의</p>
+            <h1 className="ny-report-cover-title">정통 사주 보고서</h1>
+            <p className="ny-report-cover-meta">
+              {report.dayPillarName}
+              <span className="ny-report-dot" aria-hidden />
+              {report.birthLabel}
+            </p>
+          </div>
         </div>
-        <h1 className="ny-report-hero-title">{NEWYEAR_RESULT_TITLE(report.name)}</h1>
-        <p className="ny-report-hero-meta">
-          {report.dayPillarName}
-          <span className="ny-report-dot" aria-hidden />
-          {report.birthLabel}
-        </p>
-      </header>
+      </section>
       <GlossaryBox
         glossary={report.glossary}
         glossaryEntries={glossaryEntries}
