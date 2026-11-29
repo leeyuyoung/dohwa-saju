@@ -2,6 +2,7 @@ import "server-only";
 
 import fs from "node:fs";
 import path from "node:path";
+import { SAMPLE_REPORT_CHAPTERS } from "@/content/sampleReportChapters";
 import { ELEMENT_LABELS, ganjiKorean } from "@/lib/constants/sajuLabels";
 import { PRODUCT_NEWYEAR, productOf } from "@/lib/constants/newyear";
 import {
@@ -201,12 +202,8 @@ function sampleRecord(paidAt: number | null): AnalysisRecord {
 function chapterDirCandidates(): string[] {
   const cwd = process.cwd();
   return [
-    // 로컬 재생성 결과(있으면 우선)
     path.join(cwd, "tmp", "report-out", "chapters"),
     path.join(cwd, "v2", "tmp", "report-out", "chapters"),
-    // 배포본: 이유영 샘플 (Vercel 등 tmp 없을 때)
-    path.join(cwd, "content", "sample-report", "chapters"),
-    path.join(cwd, "v2", "content", "sample-report", "chapters"),
   ];
 }
 
@@ -214,14 +211,16 @@ function readChapterMarkdown(chapter: number, title: string): string {
   for (const dir of chapterDirCandidates()) {
     const file = path.join(dir, `${chapter}.md`);
     try {
-      if (fs.existsSync(file)) {
-        const text = fs.readFileSync(file, "utf8").trim();
+      if (fs.existsSync(/* turbopackIgnore: true */ file)) {
+        const text = fs.readFileSync(/* turbopackIgnore: true */ file, "utf8").trim();
         if (text) return text;
       }
     } catch {
       // ignore and fall through
     }
   }
+  const bundled = SAMPLE_REPORT_CHAPTERS[chapter]?.trim();
+  if (bundled) return bundled;
   return [
     `## 제${chapter}장. ${title}`,
     "",
@@ -229,7 +228,6 @@ function readChapterMarkdown(chapter: number, title: string): string {
     "이 글은 화면을 보기 위한 예시입니다. 실제 리포트는 결제 뒤에 이 사주를 읽고 다시 씁니다.",
   ].join("\n");
 }
-
 
 function readGlossary(): string {
   const cwd = process.cwd();
@@ -239,8 +237,8 @@ function readGlossary(): string {
   ];
   for (const file of candidates) {
     try {
-      if (fs.existsSync(file)) {
-        const text = fs.readFileSync(file, "utf8").trim();
+      if (fs.existsSync(/* turbopackIgnore: true */ file)) {
+        const text = fs.readFileSync(/* turbopackIgnore: true */ file, "utf8").trim();
         if (text) return text;
       }
     } catch {
@@ -275,7 +273,7 @@ export function sampleNewYearFreeView(): NewYearFreeView {
   return toNewYearFreeView(sampleRecord(null));
 }
 
-/** 결제 없이 유료 화면을 본다. 본문은 content/sample-report(또는 로컬 tmp). */
+/** 결제 없이 유료 화면을 본다. 본문은 번들 샘플(또는 로컬 tmp). */
 export function sampleNewYearReportView(): NewYearReportView {
   return buildReportView(sampleRecord(Date.now()));
 }
