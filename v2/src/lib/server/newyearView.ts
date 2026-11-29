@@ -4,6 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { ELEMENT_LABELS, ganjiKorean } from "@/lib/constants/sajuLabels";
 import { PRODUCT_NEWYEAR, productOf } from "@/lib/constants/newyear";
+import {
+  isAiSajuChaptersReport,
+  isCompleteSajuChaptersReport,
+} from "@/lib/server/ai/reportSchema.sajuChapters";
 import { buildSajuProfile, calculateSaju, readDohwa, type SajuProfile } from "@/lib/saju";
 import { buildNewYearCalendar } from "@/lib/saju/newyearCalendar";
 import type { TenGodGroup } from "@/lib/saju/profileTypes";
@@ -130,12 +134,26 @@ export function toNewYearFreeView(record: AnalysisRecord): NewYearFreeView {
 
 /**
  * 결제된 종합사주 리포트.
- * 새 1~14장 포맷이 DB에 들어오기 전(구형 JSON)에는 null → 대기 화면.
+ * 1~15장 마크다운 포맷이 완성되기 전에는 null → 대기 화면.
  */
 export function toNewYearReportView(record: AnalysisRecord): NewYearReportView | null {
   if (productOf(record) !== PRODUCT_NEWYEAR || record.paidAt === null) return null;
-  // 생성 파이프라인 연동 전: 구형 AiNewYearReport는 새 UI로 변환하지 않음
-  return null;
+  if (!isAiSajuChaptersReport(record.report)) return null;
+  if (!isCompleteSajuChaptersReport(record.report, Boolean(record.concern?.trim()))) return null;
+
+  const free = toNewYearFreeView(record);
+  const { years: _y, months: _m, ...header } = free;
+  const byChapter = new Map(record.report.chapters.map((c) => [c.chapter, c]));
+  const chapters = loadSajuChapters(Boolean(record.concern?.trim())).map((meta) => {
+    const saved = byChapter.get(meta.chapter);
+    return saved ? { chapter: saved.chapter, title: saved.title, body: saved.body } : meta;
+  });
+  return {
+    ...header,
+    chapters,
+    glossary: readGlossary(),
+    disclaimer: SAJU_REPORT_DISCLAIMER,
+  };
 }
 
 function sampleRecord(paidAt: number | null): AnalysisRecord {
@@ -145,11 +163,11 @@ function sampleRecord(paidAt: number | null): AnalysisRecord {
       birth: {
         calendarType: "solar",
         isLeapMonth: false,
-        year: 1990,
-        month: 5,
-        day: 15,
-        hour: 14,
-        minute: 30,
+        year: 2000,
+        month: 9,
+        day: 26,
+        hour: 11,
+        minute: 45,
       },
       gender: "female",
     }),
@@ -160,12 +178,13 @@ function sampleRecord(paidAt: number | null): AnalysisRecord {
     status: "ready",
     createdAt: now,
     updatedAt: now,
-    name: "홍길동",
+    name: "이유영",
     email: null,
     phone: null,
     marketingOptIn: null,
-    relationshipStatus: "single",
-    concern: null,
+    relationshipStatus: "dating",
+    concern:
+      "연애중. 직업은 사업 준비중. 평생 돈 얼마나 모을 수 있을지, 사업을 2027년도에 시작할 건데 잘될 것 같은지, 내가 사업운이 있는지, 잘된다면 몇 년도에 잘될지, 2027년도에는 얼마나 벌 수 있을지.",
     attribution: null,
     profile,
     report: null,
@@ -227,11 +246,14 @@ function readGlossary(): string {
   return "";
 }
 
-function loadSajuChapters(): NewYearSajuChapterView[] {
-  return SAJU_REPORT_CHAPTER_TITLES.map((title, index) => {
+function loadSajuChapters(includeConcernChapter: boolean): NewYearSajuChapterView[] {
+  const base = SAJU_REPORT_CHAPTER_TITLES.map((title, index) => {
     const chapter = index + 1;
     return { chapter, title, body: readChapterMarkdown(chapter, title) };
   });
+  if (!includeConcernChapter) return base;
+  const title = "지금 나에게 필요한 사주 해답";
+  return [...base, { chapter: 15, title, body: readChapterMarkdown(15, title) }];
 }
 
 function buildReportView(record: AnalysisRecord): NewYearReportView {
@@ -239,7 +261,7 @@ function buildReportView(record: AnalysisRecord): NewYearReportView {
   const { years: _y, months: _m, ...header } = free;
   return {
     ...header,
-    chapters: loadSajuChapters(),
+    chapters: loadSajuChapters(Boolean(record.concern?.trim())),
     glossary: readGlossary(),
     disclaimer: SAJU_REPORT_DISCLAIMER,
   };

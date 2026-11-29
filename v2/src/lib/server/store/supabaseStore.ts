@@ -247,11 +247,15 @@ export class SupabaseAnalysisStore implements AnalysisStore {
   }
 
   async claimReportGeneration(token: string, staleBefore: number) {
+    const record = await this.get(token);
+    if (!record || record.paidAt === null) return false;
+    const { canClaimReportGeneration, effectiveClaimStaleBefore } = await import("@/lib/server/analysisClaim");
+    if (!canClaimReportGeneration(record, staleBefore)) return false;
+    const effectiveStale = effectiveClaimStaleBefore(record, staleBefore);
     const filters = [
       `token=eq.${encodeURIComponent(token)}`,
       "paid_at=not.is.null",
-      "report=is.null",
-      `or=${encodeURIComponent(`(status.neq.generating,updated_at.lt."${toIso(staleBefore)}")`)}`,
+      `or=${encodeURIComponent(`(status.neq.generating,updated_at.lt."${toIso(effectiveStale)}")`)}`,
       "select=token",
     ].join("&");
     const response = await this.request(`${TABLE}?${filters}`, {

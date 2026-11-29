@@ -20,9 +20,9 @@ export const NEWYEAR_PROMISES = [
 ] as const;
 
 /** 결제·표시에 쓰는 런칭가. */
-export const NEWYEAR_REPORT_PRICE = 19900;
+export const NEWYEAR_REPORT_PRICE = 24900;
 /** 2인 팩 결제·표시가. */
-export const NEWYEAR_REPORT_PRICE_DUO = 34900;
+export const NEWYEAR_REPORT_PRICE_DUO = 43800;
 /** 화면 비교용 정가. */
 export const NEWYEAR_LIST_PRICE = 89900;
 /** 2인 팩 화면 비교용 정가. */
@@ -284,12 +284,9 @@ export const PREMIUM_TOC_PARTS = [
       {
         title: "지금 나에게 필요한 사주 해답",
         sections: [
-          "지금 고민이 발생한 사주적 배경",
-          "현재 선택할 수 있는 방향별 특징과 흐름",
-          "지금 시작하면 유리한 일",
-          "신중하게 접근해야 할 일",
-          "고민과 관련된 기회가 찾아오는 시기",
-          "나에게 전하는 맞춤형 최종 조언",
+          "고민에 대한 핵심 답",
+          "기회가 오는 시기",
+          "바로 실천할 맞춤 조언",
         ],
       },
     ],

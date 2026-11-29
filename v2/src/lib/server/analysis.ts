@@ -4,18 +4,23 @@ import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { buildSajuProfile, calculateSaju } from "@/lib/saju";
 import { relationshipLabel, type AnalysisInput } from "@/lib/validation/analysisInput";
-import { PRODUCT_DOHWA, productOf, type ProductId } from "@/lib/constants/newyear";
+import { PRODUCT_DOHWA, PRODUCT_NEWYEAR, productOf, type ProductId } from "@/lib/constants/newyear";
 import { CURRENT_REPORT_VERSION, resolveReportVersion } from "@/lib/constants/reportVersion";
 import { AiReportError, generateReport } from "./ai/generateReport";
-import { generateNewYearReport } from "./ai/generateNewYearReport";
+import { generateNextSajuChaptersBatch } from "./ai/generateSajuChaptersReport";
 import { aiReportSchemaV1, type AiReportV1 } from "./ai/reportSchema.v1";
 import { aiReportSchemaV2, type AiReportV2 } from "./ai/reportSchema.v2";
-import { aiNewYearSchema, type AiNewYearReport } from "./ai/reportSchema.newyear";
+import {
+  isAiSajuChaptersReport,
+  isCompleteSajuChaptersReport,
+  SAJU_CHAPTERS_REPORT_VERSION,
+  type AiSajuChaptersReport,
+} from "./ai/reportSchema.sajuChapters";
 import { sendReportEmail } from "./email/sendReportEmail";
 import { sendReportFailureAlert } from "./email/sendReportFailureAlert";
 import { getAnalysisStore, type AnalysisRecord, type StoredAiReport } from "./store";
 
-/** 이 시간보다 오래 generating이면 생성이 중단된 것으로 보고 다시 시작할 수 있다. 생성 제한 시간(300초)보다 길어야 한다. */
+/** 이 시간보다 오래 generating이면 생성이 중단된 것으로 보고 다시 시작할 수 있다. */
 const STALE_GENERATION_MS = 10 * 60 * 1000;
 /** 미결제 분석은 이 기간이 지나면 삭제한다. 개인정보 보관 최소화. */
 const UNPAID_ANALYSIS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -26,9 +31,10 @@ const newToken = () => randomBytes(16).toString("base64url");
 /** 저장된 리포트가 해당 버전 스키마에 맞을 때만 돌려준다. */
 export function storedReport(record: AnalysisRecord): StoredAiReport | null {
   if (!record.report) return null;
-  if (productOf(record) === "newyear2027") {
-    const parsed = aiNewYearSchema.safeParse(record.report);
-    return parsed.success ? parsed.data : null;
+  if (productOf(record) === PRODUCT_NEWYEAR) {
+    if (!isAiSajuChaptersReport(record.report)) return null;
+    if (!isCompleteSajuChaptersReport(record.report, Boolean(record.concern?.trim()))) return null;
+    return record.report;
   }
   const version = resolveReportVersion(record.reportVersion);
   if (version === 1) {
@@ -42,7 +48,7 @@ export function storedReport(record: AnalysisRecord): StoredAiReport | null {
   return null;
 }
 
-export type { AiReportV1, AiReportV2, AiNewYearReport };
+export type { AiReportV1, AiReportV2, AiSajuChaptersReport };
 
 /** 만세력 계산만으로 무료 결과를 만든다. AI는 결제 후에만 호출한다. 계산 오류는 그대로 던진다(SajuCalculationError). */
 export async function createAnalysis(input: AnalysisInput, product: ProductId = PRODUCT_DOHWA): Promise<AnalysisRecord> {
@@ -127,25 +133,61 @@ export async function startReportGeneration(token: string): Promise<void> {
   const store = getAnalysisStore();
   const record = await store.get(token);
   if (!record || record.paidAt === null || storedReport(record)) return;
-  if (record.report) await store.update(token, { report: null, reportVersion: null });
+
+  // 구형 종합사주 JSON은 새 1~15장 포맷으로 다시 뽑는다. 부분 생성본은 유지.
+  if (productOf(record) === PRODUCT_NEWYEAR) {
+    if (record.report && !isAiSajuChaptersReport(record.report)) {
+      await store.update(token, { report: null, reportVersion: null });
+    }
+  } else if (record.report) {
+    // 도화 등: 스키마 불일치로 storedReport가 null인 깨진 JSON이면 지우고 다시
+    await store.update(token, { report: null, reportVersion: null });
+  }
+
   const claimed = await store.claimReportGeneration(token, Date.now() - STALE_GENERATION_MS);
   if (claimed) after(() => runReportGeneration(token));
 }
 
-/** 리포트를 한 번 생성해 저장하고 메일을 보낸다. 실패해도 예외를 밖으로 던지지 않고 상태만 바꾼다. */
+/** 리포트를 한 번(또는 한 배치) 생성해 저장하고 메일을 보낸다. 실패해도 예외를 밖으로 던지지 않고 상태만 바꾼다. */
 async function runReportGeneration(token: string): Promise<void> {
   const store = getAnalysisStore();
   try {
     const record = await store.get(token);
     if (!record) return;
-    const report =
-      productOf(record) === "newyear2027"
-        ? await generateNewYearReport(record.profile)
-        : await generateReport(record.profile, { relationshipStatus: record.relationshipStatus });
+
+    if (productOf(record) === "newyear2027") {
+      const previous = isAiSajuChaptersReport(record.report) ? record.report : null;
+      const batch = await generateNextSajuChaptersBatch({
+        profile: record.profile,
+        concern: record.concern,
+        previous,
+        token,
+      });
+      await store.update(token, {
+        status: batch.complete ? "ready" : "generating",
+        report: batch.report,
+        reportVersion: SAJU_CHAPTERS_REPORT_VERSION,
+        reportError: null,
+        reportAlertSentAt: null,
+      });
+      console.log(
+        `[analysis] ${token.slice(0, 6)}… saju chapters +[${batch.generated.join(",")}] complete=${batch.complete}`,
+      );
+      if (batch.complete) {
+        const latest = await store.get(token);
+        if (latest?.paidAt) await sendReportEmail(latest);
+      } else {
+        // 같은 요청 사이클에서 다음 배치를 이어서 돌린다.
+        after(() => continueSajuChaptersGeneration(token));
+      }
+      return;
+    }
+
+    const report = await generateReport(record.profile, { relationshipStatus: record.relationshipStatus });
     await store.update(token, {
       status: "ready",
       report,
-      reportVersion: productOf(record) === "newyear2027" ? null : CURRENT_REPORT_VERSION,
+      reportVersion: CURRENT_REPORT_VERSION,
       reportError: null,
       reportAlertSentAt: null,
     });
@@ -158,6 +200,52 @@ async function runReportGeneration(token: string): Promise<void> {
         ? `${error.code}: ${error.message.replace(/^\[ai-report\]\s*[A-Z_]+:\s*/, "").slice(0, 400)}`
         : String(error).slice(0, 400);
     console.error(`[analysis] ${token.slice(0, 6)}… report generation failed: ${detail}`);
+    try {
+      await store.update(token, { status: "failed", reportError: detail });
+      const failed = await store.get(token);
+      if (failed?.paidAt) await sendReportFailureAlert(failed);
+    } catch (storeError) {
+      console.error(`[analysis] could not mark failed / alert: ${String(storeError)}`);
+    }
+  }
+}
+
+/** claim 없이 종합사주 다음 배치만 이어서 생성. */
+async function continueSajuChaptersGeneration(token: string): Promise<void> {
+  const store = getAnalysisStore();
+  try {
+    const record = await store.get(token);
+    if (!record?.paidAt) return;
+    if (storedReport(record)) return;
+    if (productOf(record) !== "newyear2027") return;
+
+    await store.update(token, { status: "generating", updatedAt: Date.now(), reportError: null });
+    const previous = isAiSajuChaptersReport(record.report) ? record.report : null;
+    const batch = await generateNextSajuChaptersBatch({
+      profile: record.profile,
+      concern: record.concern,
+      previous,
+      token,
+    });
+    await store.update(token, {
+      status: batch.complete ? "ready" : "generating",
+      report: batch.report,
+      reportVersion: SAJU_CHAPTERS_REPORT_VERSION,
+      reportError: null,
+      reportAlertSentAt: null,
+    });
+    console.log(
+      `[analysis] ${token.slice(0, 6)}… saju chapters continue +[${batch.generated.join(",")}] complete=${batch.complete}`,
+    );
+    if (batch.complete) {
+      const latest = await store.get(token);
+      if (latest?.paidAt) await sendReportEmail(latest);
+    } else {
+      after(() => continueSajuChaptersGeneration(token));
+    }
+  } catch (error) {
+    const detail = String(error).slice(0, 400);
+    console.error(`[analysis] ${token.slice(0, 6)}… saju continue failed: ${detail}`);
     try {
       await store.update(token, { status: "failed", reportError: detail });
       const failed = await store.get(token);

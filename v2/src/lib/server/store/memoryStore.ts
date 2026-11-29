@@ -55,8 +55,9 @@ export class MemoryAnalysisStore implements AnalysisStore {
 
   async claimReportGeneration(token: string, staleBefore: number) {
     const record = this.records.get(token);
-    if (!record || record.paidAt === null || record.report !== null) return false;
-    if (record.status === "generating" && record.updatedAt >= staleBefore) return false;
+    if (!record || record.paidAt === null) return false;
+    const { canClaimReportGeneration } = await import("@/lib/server/analysisClaim");
+    if (!canClaimReportGeneration(record, staleBefore)) return false;
     this.records.set(token, {
       ...record,
       status: "generating",
@@ -66,6 +67,7 @@ export class MemoryAnalysisStore implements AnalysisStore {
     });
     return true;
   }
+
 
   async createOrder(order: OrderRecord) {
     if (this.orders.has(order.orderId)) throw new Error("duplicate orderId");

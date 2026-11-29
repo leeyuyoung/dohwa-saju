@@ -14,10 +14,11 @@ export const metadata: Metadata = {
 };
 
 const WAITING = [
-  "인생 설계서 1~14장을 준비하고 있습니다.",
+  "종합 리포트 1~15장을 준비하고 있습니다.",
   "타고난 사주와 성격부터 풀어 쓰고 있습니다.",
   "대운·재물·직업·인연 장을 이어 쓰고 있습니다.",
   "2027년 종합·분야·월별 운세를 정리하고 있습니다.",
+  "입력하신 고민에 맞춰 마지막 장을 쓰고 있습니다.",
 ] as const;
 
 export default async function NewYearReportPage({ params }: { params: Promise<{ token: string }> }) {
@@ -45,9 +46,11 @@ export default async function NewYearReportPage({ params }: { params: Promise<{ 
           failed={record.status === "failed"}
           messages={WAITING}
           failedTitle="리포트를 쓰다 잠시 멈췄습니다."
-          failedDetail="결제는 확인되었습니다. 다시 열면 이어서 씁니다."
+          failedDetail="결제는 확인되었습니다. 다시 쓰면 이어서 장을 채웁니다."
           retryLabel="다시 쓰기"
-          hint="글이 길어 몇 분 걸릴 수 있습니다. 화면을 닫아도 이메일로 보내 드립니다."
+          hint="장수가 많아 보통 10~20분 걸립니다. 화면을 닫아도 완성되면 이메일로 보내 드립니다."
+          giveUpAfterMs={25 * 60 * 1000}
+          bloomTimeConstantMs={8 * 60 * 1000}
         />
       </NewYearShell>
     );

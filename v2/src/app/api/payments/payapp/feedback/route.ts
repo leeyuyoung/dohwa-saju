@@ -1,6 +1,8 @@
 import { PaymentError, feedbackFingerprint, handlePayappFeedback } from "@/lib/server/payments";
 
 export const runtime = "nodejs";
+/** 결제 후 종합사주 장 생성이 after()로 이어지므로 충분히 잡는다. */
+export const maxDuration = 300;
 
 /** 페이앱 웹노티. 본문은 반드시 평문 SUCCESS. */
 export async function POST(request: Request) {

@@ -1,0 +1,129 @@
+{
+  "1": {
+    "lens": "원국 구조",
+    "fields": [
+      "pillars",
+      "day_master",
+      "elements",
+      "strength",
+      "gyeokguk",
+      "yongsin",
+      "ten_gods",
+      "ten_god_counts",
+      "missing_ten_gods",
+      "twelve_stages",
+      "relations",
+      "sinsal"
+    ],
+    "mode": "chapter_fields"
+  },
+  "2": {
+    "lens": "성격·기질",
+    "fields": ["day_master", "ten_gods", "twelve_stages", "sinsal", "yongsin", "strength"],
+    "mode": "chapter_fields"
+  },
+  "3": {
+    "lens": "나이대별 대운",
+    "fields": ["daewoon"],
+    "mode": "daewoon_age_subsections",
+    "subsection_daewoon_index": {
+      "3": 0,
+      "4": 1,
+      "5": 2,
+      "6": 3,
+      "7": 4,
+      "8": 5,
+      "9": 6,
+      "10": 7,
+      "11": 8
+    },
+    "overview_subsections": [1, 2, 12, 13],
+    "require_timeseries": true,
+    "note": "3.1 평생 곡선만, 3.12 rating_ko 나이 범위, 3.13 전환 나이·장면, 3.3~3.11 나이대 장면. 원국 묶음 순환 금지."
+  },
+  "4": {
+    "lens": "대운 정밀",
+    "fields": ["daewoon", "pillars", "yongsin"],
+    "mode": "daewoon_full",
+    "require_timeseries": true,
+    "note": "daewoon 전체(간지·오행·십성·rating_ko)와 원국 관계. 본문에는 rating_ko만, 등급 이름 금지."
+  },
+  "5": {
+    "lens": "재물",
+    "fields": [
+      "liuqin",
+      "special_patterns",
+      "ten_god_counts",
+      "missing_ten_gods",
+      "yongsin",
+      "elements",
+      "daewoon"
+    ],
+    "mode": "wealth",
+    "note": "재성(정재·편재) 부재, special_patterns 무재, 용신 목 기운, 재성 대운 시기를 중심으로."
+  },
+  "6": {
+    "lens": "직업",
+    "fields": ["gyeokguk", "ten_gods", "ten_god_counts", "special_patterns"],
+    "mode": "career",
+    "note": "격국, 관성·인성 위치, 상관견관·관살혼잡."
+  },
+  "7": {
+    "lens": "연애·결혼",
+    "fields": ["palaces", "liuqin", "special_patterns", "relations", "ten_gods", "ten_god_counts", "yongsin", "elements", "sinsal", "daewoon"],
+    "mode": "romance",
+    "note": "소제목마다 배정된 근거만 쓴다. 관살혼잡은 7.1에만. 배우자궁=일지, 배우자성=liuqin. 합충은 text_ko만."
+  },
+  "8": {
+    "lens": "가족",
+    "fields": ["palaces", "liuqin"],
+    "mode": "family",
+    "note": "부모=palaces.year·month + liuqin 부성·모성. 자녀=palaces.hour + liuqin 자녀성."
+  },
+  "9": {
+    "lens": "인간관계·귀인",
+    "fields": ["ten_gods", "sinsal"],
+    "mode": "relations_social",
+    "note": "비견·겁재 위치, 귀인 신살."
+  },
+  "10": {
+    "lens": "건강",
+    "fields": ["elements", "yongsin", "strength"],
+    "mode": "health",
+    "note": "오행 분포와 과다·부족."
+  },
+  "11": {
+    "lens": "향후 10년 세운",
+    "fields": ["seun_10y"],
+    "mode": "seun_decade",
+    "require_timeseries": true,
+    "note": "seun_10y 해별 데이터(간지·십성·관계·rating)를 근거로 한다."
+  },
+  "12": {
+    "lens": "2027 세운 종합",
+    "fields": ["seun_10y"],
+    "mode": "seun_2027",
+    "require_timeseries": true,
+    "note": "2027 세운 데이터 필수. 12.5와 12.7에는 월운에서 조심해서 다뤄야 하는 시기로 나온 달(1월 포함)을 빠짐없이 언급."
+  },
+  "13": {
+    "lens": "2027 분야별",
+    "fields": ["seun_10y", "liuqin", "palaces", "special_patterns", "yongsin"],
+    "mode": "seun_2027_topics",
+    "require_timeseries": true,
+    "note": "2027 세운 데이터 필수. 분야별로 관련 원국 필드를 보조 근거로만."
+  },
+  "14": {
+    "lens": "2027 월별",
+    "fields": ["wolun_2027"],
+    "mode": "wolun_months",
+    "require_timeseries": true,
+    "note": "각 월: opening 문장 그대로 → 핵심 한 줄·해야 할 일·피할 일. rating_ko 1회. 간지·십성·text_ko만. 세운·원국 순환 금지. 1번 절기 안내는 코드 삽입."
+  },
+  "15": {
+    "lens": "맞춤 해답",
+    "fields": ["daewoon", "seun_10y", "yongsin", "special_patterns", "liuqin"],
+    "mode": "chapter_fields",
+    "note": "소제목 3개만: 1) 고민에 대한 핵심 답 2) 기회가 오는 시기 3) 바로 실천할 맞춤 조언. 1~14장 재설명 금지, 고민에 필요한 근거만 인용."
+  }
+}

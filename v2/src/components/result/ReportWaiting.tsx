@@ -9,7 +9,7 @@ import { REPORT_WRITING_MESSAGES } from "@/lib/constants/service";
 
 const POLL_INTERVAL_MS = 3000;
 const MESSAGE_INTERVAL_MS = 4000;
-const GIVE_UP_AFTER_MS = 6 * 60 * 1000;
+const DEFAULT_GIVE_UP_AFTER_MS = 6 * 60 * 1000;
 /** 리포트는 보통 1~2분 걸리니, 그동안 꽃이 천천히 거의 다 피도록 한다. 실제 진행률은 아니다. */
 const BLOOM_TIME_CONSTANT_MS = 45 * 1000;
 const MAX_PENDING_BLOOM = 0.95;
@@ -26,6 +26,8 @@ export function ReportWaiting({
   failedContact = "문의 : yylee00@naver.com",
   retryLabel = "다시 펼치기",
   hint = "보통 1~2분 걸려요. 이 화면을 닫아도 리포트는 이메일로 보내드려요.",
+  giveUpAfterMs = DEFAULT_GIVE_UP_AFTER_MS,
+  bloomTimeConstantMs = BLOOM_TIME_CONSTANT_MS,
 }: {
   token: string;
   failed: boolean;
@@ -35,6 +37,9 @@ export function ReportWaiting({
   failedContact?: string;
   retryLabel?: string;
   hint?: string;
+  /** 이 시간 안에 완성되지 않으면 실패 화면으로 넘어간다. */
+  giveUpAfterMs?: number;
+  bloomTimeConstantMs?: number;
 }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>(failed ? "failed" : "writing");
@@ -52,17 +57,18 @@ export function ReportWaiting({
     };
   }, [phase]);
 
-  const bloom = Math.min(1 - Math.exp(-elapsedMs / BLOOM_TIME_CONSTANT_MS), MAX_PENDING_BLOOM);
+  const bloom = Math.min(1 - Math.exp(-elapsedMs / bloomTimeConstantMs), MAX_PENDING_BLOOM);
 
   useEffect(() => {
     if (phase !== "writing") return;
     const startedAt = Date.now();
     let active = true;
+    let lastResumeAt = 0;
     const poll = async () => {
       while (active) {
         await new Promise((resolve) => window.setTimeout(resolve, POLL_INTERVAL_MS));
         if (!active) return;
-        if (Date.now() - startedAt > GIVE_UP_AFTER_MS) {
+        if (Date.now() - startedAt > giveUpAfterMs) {
           setPhase("failed");
           return;
         }
@@ -77,6 +83,11 @@ export function ReportWaiting({
             setPhase("failed");
             return;
           }
+          // 장문 리포트는 배치로 이어 쓰므로, 잠시 멈춘 생성을 주기적으로 다시 깨운다.
+          if (Date.now() - lastResumeAt > 90_000) {
+            lastResumeAt = Date.now();
+            void fetch(`/api/analysis/${token}`, { method: "POST", cache: "no-store" });
+          }
         } catch {
           // 일시적인 네트워크 오류는 다음 확인에서 다시 시도한다.
         }
@@ -86,7 +97,7 @@ export function ReportWaiting({
     return () => {
       active = false;
     };
-  }, [phase, token, router]);
+  }, [phase, token, router, giveUpAfterMs]);
 
   useEffect(() => {
     if (phase !== "writing") return;

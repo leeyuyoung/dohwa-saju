@@ -9,10 +9,11 @@ import type {
 import type { AiReportV1 } from "@/lib/server/ai/reportSchema.v1";
 import type { AiReportV2 } from "@/lib/server/ai/reportSchema.v2";
 import type { AiNewYearReport } from "@/lib/server/ai/reportSchema.newyear";
+import type { AiSajuChaptersReport } from "@/lib/server/ai/reportSchema.sajuChapters";
 import type { SajuProfile } from "@/lib/saju";
 import type { AttributionInput, RelationshipStatus } from "@/lib/validation/analysisInput";
 
-export type StoredAiReport = AiReportV1 | AiReportV2 | AiNewYearReport;
+export type StoredAiReport = AiReportV1 | AiReportV2 | AiNewYearReport | AiSajuChaptersReport;
 export type Attribution = AttributionInput;
 
 /** 유료 리포트 생성 상태. 무료 결과는 만세력 계산만으로 만들어 처음부터 ready다. */
