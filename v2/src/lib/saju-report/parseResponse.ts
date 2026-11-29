@@ -115,6 +115,7 @@ export type ChapterValidationResult = {
   foreignChars?: string[];
   missingTimeseries?: { index: number; title: string; expected: string }[];
   hanjaOutside?: string[];
+  ganjiHanjaMismatch?: string[];
   latinRuns?: string[];
   disclaimer?: string[];
   seunLeaks?: string[];

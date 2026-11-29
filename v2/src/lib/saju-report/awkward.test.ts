@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ganjiKoSetFromSaju, insertFirstMentionHanja } from "./hanja";
+import { buildDaewoonTableRows, formatDaewoonTableMarkdown } from "./daewoonTable";
+import {
+  findGanjiHanjaConjugationErrors,
+  findGanjiHanjaMismatches,
+  ganjiKoSetFromSaju,
+  stripGanjiHanjaConjugationErrors,
+} from "./hanja";
 import { findMissingTimeseriesCitations } from "./evidenceAssign";
 import {
   findAwkwardPhrases,
@@ -10,36 +16,32 @@ import {
 } from "./parseResponse";
 import type { ChapterMeta } from "./types";
 
-describe("첫 등장 한자 병기 보정 (규칙 20)", () => {
-  const ganji = new Set(["기묘", "무인", "정축", "신사"]);
-
-  it("한자 없는 첫 등장에만 붙이고 이후는 그대로 둔다", () => {
-    const body = "기묘 대운의 묘목은 힘이 붙습니다. 인목과 묘목이 만납니다.";
-    const out = insertFirstMentionHanja(body, ganji);
-    expect(out).toContain("기묘(己卯) 대운");
-    expect(out).toContain("묘목(卯)은");
-    expect(out).toContain("인목(寅)과 묘목이");
+describe("간지 한자 병기 검증", () => {
+  it("60갑자 한글·한자 매핑이 틀리면 잡는다", () => {
+    expect(findGanjiHanjaMismatches("기묘(戊寅) 대운")).toEqual(["기묘(戊寅)≠己卯"]);
+    expect(findGanjiHanjaMismatches("기묘(己卯) 대운")).toEqual([]);
   });
 
-  it("이미 병기된 용어는 건드리지 않는다", () => {
-    const body = "정축(丁丑) 대운, 사화(巳)와 오화가 있습니다. 정축이 이어집니다.";
-    const out = insertFirstMentionHanja(body, ganji);
-    expect(out).toContain("정축(丁丑) 대운");
-    expect(out).toContain("사화(巳)와");
-    expect(out).toContain("오화(午)가");
-    expect(out).toContain("정축이 이어집니다");
+  it("갑자가 아닌 한글(한자)는 무시한다", () => {
+    expect(findGanjiHanjaMismatches("대운(大運)과 세운(歲運)")).toEqual([]);
   });
 
-  it("소제목(###) 줄은 바꾸지 않고, 본문 첫 등장에 붙인다", () => {
-    const out = insertFirstMentionHanja("### 3.4. 무인 대운\n무인 대운에는 해수가 보입니다.", ganji);
-    expect(out.split("\n")[0]).toBe("### 3.4. 무인 대운");
-    expect(out.split("\n")[1]).toContain("무인(戊寅) 대운");
-    expect(out).toContain("해수(亥)");
+  it("일상어 어간에 끼운 병기를 잡는다", () => {
+    expect(findGanjiHanjaConjugationErrors("방향이 정해(丁亥) 준 뒤에")).toEqual(["정해(丁亥) 준"]);
+    expect(findGanjiHanjaConjugationErrors("방향이 정해(丁亥)진 뒤에")).toEqual(["정해(丁亥) 진"]);
+    expect(findGanjiHanjaConjugationErrors("임신(壬申)하다")).toEqual(["임신(壬申) 하"]);
   });
 
-  it("일상어(갑자기·임신)는 간지로 보지 않는다", () => {
-    const out = insertFirstMentionHanja("갑자기 임신 소식이 있습니다.", new Set(["갑자", "임신"]));
-    expect(out).toBe("갑자기 임신 소식이 있습니다.");
+  it("일상어 오삽입은 한자만 지우고 재생성하지 않는다", () => {
+    expect(stripGanjiHanjaConjugationErrors("방향이 정해(丁亥) 준 뒤에")).toBe("방향이 정해준 뒤에");
+    expect(stripGanjiHanjaConjugationErrors("방향이 정해(丁亥)진 뒤에")).toBe("방향이 정해진 뒤에");
+    expect(stripGanjiHanjaConjugationErrors("임신(壬申)하다")).toBe("임신하다");
+    expect(stripGanjiHanjaConjugationErrors("일주 정해(丁亥)와 해수")).toBe("일주 정해(丁亥)와 해수");
+  });
+
+  it("정상 간지 병기·해수 등은 통과한다", () => {
+    expect(findGanjiHanjaConjugationErrors("일주 정해(丁亥)와 해수(亥)")).toEqual([]);
+    expect(findGanjiHanjaConjugationErrors("정해(丁亥) 대운")).toEqual([]);
   });
 
   it("사주 JSON에 있는 간지만 모은다", () => {
@@ -47,6 +49,26 @@ describe("첫 등장 한자 병기 보정 (규칙 20)", () => {
     expect(set.has("경오")).toBe(true);
     expect(set.has("기묘")).toBe(true);
     expect(set.has("정축")).toBe(false);
+  });
+});
+
+describe("대운 표 코드 삽입", () => {
+  it("나이·간지·십성·등급 행을 만들고 마크다운 표를 만든다", () => {
+    const rows = buildDaewoonTableRows({
+      daewoon: {
+        list: [
+          { age: "6~15", ganji: "甲申", ten_god: "정인", rating: "혼재" },
+          { age: "16~25", ganji: "癸未", ten_god: "편관", rating: "유리" },
+        ],
+      },
+    });
+    expect(rows).toEqual([
+      { age: "6~15", ganji: "갑신(甲申)", tenGod: "정인", rating: "혼재" },
+      { age: "16~25", ganji: "계미(癸未)", tenGod: "편관", rating: "유리" },
+    ]);
+    const md = formatDaewoonTableMarkdown(rows);
+    expect(md).toContain("| 나이 | 간지 | 십성 | 등급 |");
+    expect(md).toContain("갑신(甲申)");
   });
 });
 

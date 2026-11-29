@@ -9,9 +9,11 @@ import {
   isAiSajuChaptersReport,
   isCompleteSajuChaptersReport,
 } from "@/lib/server/ai/reportSchema.sajuChapters";
+import { sajuCalcFromProfile } from "@/lib/server/ai/profileToSajuCalc";
 import { buildSajuProfile, calculateSaju, readDohwa, type SajuProfile } from "@/lib/saju";
 import { buildNewYearCalendar } from "@/lib/saju/newyearCalendar";
 import type { TenGodGroup } from "@/lib/saju/profileTypes";
+import { buildDaewoonTableRows, type DaewoonTableRow } from "@/lib/saju-report/daewoonTable";
 import type { AnalysisRecord } from "./store";
 
 const PILLAR_ORDER = ["hour", "day", "month", "year"] as const;
@@ -78,6 +80,8 @@ export type NewYearSajuChapterView = {
 
 export type NewYearReportView = Omit<NewYearFreeView, "years" | "months"> & {
   chapters: NewYearSajuChapterView[];
+  /** 코드 삽입 대운 표 (AI 미생성) */
+  daewoonTable: DaewoonTableRow[];
   glossary: string;
   disclaimer: string;
 };
@@ -152,6 +156,7 @@ export function toNewYearReportView(record: AnalysisRecord): NewYearReportView |
   return {
     ...header,
     chapters,
+    daewoonTable: buildDaewoonTableRows(sajuCalcFromProfile(record.profile)),
     glossary: readGlossary(),
     disclaimer: SAJU_REPORT_DISCLAIMER,
   };
@@ -264,6 +269,7 @@ function buildReportView(record: AnalysisRecord): NewYearReportView {
   return {
     ...header,
     chapters: loadSajuChapters(Boolean(record.concern?.trim())),
+    daewoonTable: buildDaewoonTableRows(sajuCalcFromProfile(record.profile)),
     glossary: readGlossary(),
     disclaimer: SAJU_REPORT_DISCLAIMER,
   };

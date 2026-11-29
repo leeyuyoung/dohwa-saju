@@ -238,6 +238,50 @@ function PillarStrip({ pillars }: { pillars: NewYearReportView["pillars"] }) {
     </section>
   );
 }
+
+function daewoonRatingTone(rating: string): "good" | "ok" | "warn" | "mixed" | "plain" {
+  if (rating === "유리") return "good";
+  if (rating === "보통") return "ok";
+  if (rating === "주의") return "warn";
+  if (rating === "혼재") return "mixed";
+  return "plain";
+}
+
+function DaewoonTable({ rows }: { rows: NewYearReportView["daewoonTable"] }) {
+  if (rows.length === 0) return null;
+  return (
+    <section className="ny-report-daewoon-wrap" aria-label="대운 한눈에 보기">
+      <p className="ny-report-visual-kicker">대운 한눈에 보기</p>
+      <div className="ny-report-daewoon-scroll">
+        <table className="ny-report-daewoon-table">
+          <thead>
+            <tr>
+              <th scope="col">나이</th>
+              <th scope="col">간지</th>
+              <th scope="col">십성</th>
+              <th scope="col">등급</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={`${row.age}-${row.ganji}`}>
+                <td>{row.age}</td>
+                <td>{row.ganji}</td>
+                <td>{row.tenGod}</td>
+                <td>
+                  <span className={`ny-report-daewoon-rating ny-report-daewoon-rating--${daewoonRatingTone(row.rating)}`}>
+                    <span className="ny-report-daewoon-rating-dot" aria-hidden />
+                    {row.rating}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 function renderInline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
   return parts.map((part, index) => {
@@ -510,6 +554,7 @@ export function NewYearReportScreen({ report }: { report: NewYearReportView }) {
       <div className="ny-report-visual">
         <PillarStrip pillars={report.pillars} />
         <ElementBars elements={report.elements} />
+        <DaewoonTable rows={report.daewoonTable} />
       </div>
       <nav className="ny-report-toc" aria-label="목차">
         <p className="ny-report-toc-kicker">Contents</p>

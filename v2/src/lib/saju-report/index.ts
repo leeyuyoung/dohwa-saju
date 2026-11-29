@@ -47,7 +47,18 @@ export {
   substituteSoftBanned,
   validateSubsections,
 } from "./parseResponse";
-export { ganjiKoSetFromSaju, insertFirstMentionHanja } from "./hanja";
+export {
+  buildDaewoonTableRows,
+  formatDaewoonTableMarkdown,
+  type DaewoonTableRow,
+} from "./daewoonTable";
+export {
+  GANJI_KO_TO_HANJA,
+  findGanjiHanjaConjugationErrors,
+  findGanjiHanjaMismatches,
+  ganjiKoSetFromSaju,
+  stripGanjiHanjaConjugationErrors,
+} from "./hanja";
 export { resolvePromptsDir } from "./paths";
 export {
   loadChaptersMeta,

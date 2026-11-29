@@ -39,7 +39,8 @@ import {
   type ChapterValidationResult,
 } from "./parseResponse";
 import { findChapter14SeunLeaks, injectChapter14Preamble } from "./chapter14";
-import { ganjiKoSetFromSaju, insertFirstMentionHanja } from "./hanja";
+import { buildDaewoonTableRows, formatDaewoonTableMarkdown } from "./daewoonTable";
+import { findGanjiHanjaMismatches, stripGanjiHanjaConjugationErrors } from "./hanja";
 import { resolvePromptsDir } from "./paths";
 import type {
   ChapterCallLog,
@@ -107,6 +108,17 @@ function validateChapterBody(
       ok: false,
       reason: `괄호 밖 한자: ${hanjaOutside.slice(0, 12).join("")}`,
       hanjaOutside,
+      rules,
+    };
+  }
+
+  const ganjiHanjaMismatch = findGanjiHanjaMismatches(body);
+  if (ganjiHanjaMismatch.length > 0) {
+    rules.push("ganji_hanja_mismatch");
+    return {
+      ok: false,
+      reason: `간지 한자 병기 불일치: ${ganjiHanjaMismatch.slice(0, 8).join(", ")}`,
+      ganjiHanjaMismatch,
       rules,
     };
   }
@@ -268,6 +280,11 @@ function buildRetryHint(check: ChapterValidationResult): string {
       `한자는 괄호 안에만 쓰세요. 괄호 밖 한자 금지: ${check.hanjaOutside.slice(0, 12).join("")}`,
     );
   }
+  if (check.ganjiHanjaMismatch && check.ganjiHanjaMismatch.length > 0) {
+    lines.push(
+      `60갑자 한글과 괄호 한자가 맞아야 합니다. 예: 기묘(己卯). 발견: ${check.ganjiHanjaMismatch.slice(0, 8).join(", ")}`,
+    );
+  }
   if (check.latinRuns && check.latinRuns.length > 0) {
     lines.push(`영문·로마자 금지. 발견된 표기: ${check.latinRuns.slice(0, 8).join(", ")}`);
   }
@@ -366,6 +383,9 @@ function stripTimeseriesRelationsToTextKo(root: Record<string, unknown>) {
       }
       // 시기 데이터: activates_ko 제거, activates_text_ko만
       delete item.activates_ko;
+      // rating / rating_basis는 독자 문구(rating_ko·rating_why_ko)만 남긴다
+      if (typeof item.rating_ko === "string") delete item.rating;
+      if (typeof item.rating_why_ko === "string") delete item.rating_basis;
     }
   };
   const daewoon = root.daewoon;
@@ -377,20 +397,27 @@ function stripTimeseriesRelationsToTextKo(root: Record<string, unknown>) {
 }
 
 /**
- * 프롬프트용 JSON 정리.
+ * 프롬프트용 JSON 정리 (토큰 절약).
+ * - 사주팔자(pillars) 제거 — 화면/표로만 보여 줌
  * - 아군/적군 → 독자용 말
- * - 3~14장: 시계열 relations는 text_ko만, activates_text_ko만
+ * - 시계열: relations는 text_ko만, activates_text_ko·rating_ko만
  */
 export function sanitizeSajuForPrompt(saju: unknown, chapter?: number): unknown {
   const cloned = JSON.parse(JSON.stringify(saju)) as Record<string, unknown>;
+  delete cloned.pillars;
   const strength = cloned.strength as { basis?: string } | undefined;
   if (strength && typeof strength.basis === "string") {
     strength.basis = strength.basis
       .replace(/아군/g, "일간을 돕는 힘")
       .replace(/적군/g, "일간을 누르는 힘");
   }
-  if (chapter === undefined || (chapter >= 3 && chapter <= 14)) {
-    stripTimeseriesRelationsToTextKo(cloned);
+  // 모든 장에서 시계열 토큰 절약 (1~2장도 activates_ko·rating 중복 불필요)
+  stripTimeseriesRelationsToTextKo(cloned);
+  if (chapter === 1 || chapter === 2) {
+    // 1~2장은 대운·세운·월운 본문 근거로 거의 안 씀 → 통째로 제외
+    delete cloned.daewoon;
+    delete cloned.seun_10y;
+    delete cloned.wolun_2027;
   }
   return cloned;
 }
@@ -482,19 +509,22 @@ async function salvageChapterBody(
   return { body: next, check: recheck, usage };
 }
 
-function finalizeChapterBody(chapter: number, body: string, saju: unknown): string {
-  // 규칙 20: 첫 등장 한자 병기 누락은 코드가 보정
-  const withHanja = insertFirstMentionHanja(body, ganjiKoSetFromSaju(saju));
-  if (chapter === 14) return injectChapter14Preamble(withHanja);
-  return withHanja;
+function finalizeChapterBody(chapter: number, body: string): string {
+  // 일상어 오삽입은 한자만 제거하고, 매핑 불일치는 검증에서 재생성한다.
+  const stripped = stripGanjiHanjaConjugationErrors(body);
+  if (chapter === 14) return injectChapter14Preamble(stripped);
+  return stripped;
 }
 
 function assembleReportMd(
   glossary: string,
   bodies: { chapter: number; title: string; body: string }[],
+  saju?: unknown,
 ): string {
+  const table = formatDaewoonTableMarkdown(buildDaewoonTableRows(saju));
   const chapters = bodies.map((b) => b.body.trim()).join("\n\n---\n\n");
-  return `${chapters}\n\n---\n\n${REPORT_DISCLAIMER.trim()}\n\n---\n\n${glossary.trim()}\n`;
+  const head = table ? `${table}\n---\n\n` : "";
+  return `${head}${chapters}\n\n---\n\n${REPORT_DISCLAIMER.trim()}\n\n---\n\n${glossary.trim()}\n`;
 }
 
 type ProgressChapter = {
@@ -511,9 +541,10 @@ function writeProgress(
   ledger: ChapterLedger[],
   bodies: { chapter: number; title: string; body: string }[],
   progress?: ProgressChapter[],
+  saju?: unknown,
 ): string {
   const reportFile = path.join(outDir, "report.md");
-  fs.writeFileSync(reportFile, assembleReportMd(glossary, bodies), "utf8");
+  fs.writeFileSync(reportFile, assembleReportMd(glossary, bodies, saju), "utf8");
   fs.writeFileSync(path.join(outDir, "ledger.json"), JSON.stringify(ledger, null, 2) + "\n", "utf8");
   if (progress) {
     fs.writeFileSync(
@@ -659,7 +690,7 @@ async function generateOneChapter(
   let useModel = ctx.baseModel;
 
   const saveOk = (body: string, led: ChapterLedger, status: ProgressChapter["status"]) => {
-    const finalBody = finalizeChapterBody(meta.chapter, body, ctx.saju);
+    const finalBody = finalizeChapterBody(meta.chapter, body);
     const filePath = path.join(ctx.chaptersDir, `${meta.chapter}.md`);
     fs.writeFileSync(filePath, finalBody + "\n", "utf8");
     chapterFiles.push(filePath);
@@ -670,7 +701,7 @@ async function generateOneChapter(
       prog.status = status;
       prog.model = useModel;
     }
-    writeProgress(ctx.outDir, ctx.glossary, sharedLedger, bodies, ctx.progress);
+    writeProgress(ctx.outDir, ctx.glossary, sharedLedger, bodies, ctx.progress, ctx.saju);
   };
 
   while (attempt < ctx.maxAttempts && !success) {
@@ -757,7 +788,7 @@ async function generateOneChapter(
         `[log] chapter=${meta.chapter} attempt=${attempt} model=${useModel} rules=${violations.join(",") || "none"} count=${vCount} ${finalMs}ms in=${finalUsage.inputTokens} out=${finalUsage.outputTokens}` +
           (check.ok ? "" : ` reason=${check.reason}`),
       );
-      writeProgress(ctx.outDir, ctx.glossary, sharedLedger, bodies, ctx.progress);
+      writeProgress(ctx.outDir, ctx.glossary, sharedLedger, bodies, ctx.progress, ctx.saju);
 
       if (!check.ok) {
         lastError = new Error(check.reason);
@@ -849,7 +880,7 @@ async function generateOneChapter(
         }
         logs[logs.length - 1]!.fatalBlocked = true;
         if (prog) prog.status = "failed";
-        writeProgress(ctx.outDir, ctx.glossary, sharedLedger, bodies, ctx.progress);
+        writeProgress(ctx.outDir, ctx.glossary, sharedLedger, bodies, ctx.progress, ctx.saju);
         throw new Error(
           `제${meta.chapter}장 치명 위반 미해결: ${(escCheck.rules ?? []).join(",")} — ${escCheck.reason}`,
         );
@@ -987,7 +1018,7 @@ export async function generateSajuReport(options: PipelineOptions): Promise<Pipe
     );
   }
 
-  const reportFile = writeProgress(outDir, glossary, sharedLedger, bodies, progress);
+  const reportFile = writeProgress(outDir, glossary, sharedLedger, bodies, progress, options.saju);
 
   const totals = logs.reduce(
     (acc, l) => {

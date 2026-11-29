@@ -258,12 +258,14 @@ describe("sanitizeSajuForPrompt relations text_ko", () => {
     expect(Array.isArray(ch14.relations.hap) || Array.isArray(ch14.relations.list)).toBe(true);
 
     const ch1 = sanitizeSajuForPrompt(raw, 1) as {
-      wolun_2027: { relations: { list?: unknown; chung?: unknown } }[];
+      pillars?: unknown;
+      daewoon?: unknown;
+      wolun_2027?: unknown;
     };
-    expect(ch1.wolun_2027[0]?.relations).toMatchObject({
-      chung: ["일지:戌辰"],
-      list: [expect.objectContaining({ text_ko: expect.stringContaining("충") })],
-    });
+    // 사주팔자·시계열은 1장 프롬프트에서 제외 (화면/표·다른 장에서 처리)
+    expect(ch1.pillars).toBeUndefined();
+    expect(ch1.daewoon).toBeUndefined();
+    expect(ch1.wolun_2027).toBeUndefined();
   });
 });
 
@@ -272,7 +274,8 @@ describe("prompts load + fill", () => {
     const system = loadSystemPrompt(promptsDir);
     expect(system).toContain("절대 규칙");
     expect(system).toContain("소제목당 400~600자");
-    expect(system).toContain("한자는 반드시 괄호 안에만 쓴다");
+    expect(system).toContain("한자는 반드시 괄호 안에만 쓰고");
+    expect(system).toContain("한자는 간지를 가리킬 때만 괄호로 병기한다");
     expect(system).toContain("영문·로마자 단어를 쓰지 않는다");
     expect(system).toContain("relations[].text_ko");
     expect(system).toContain("rating_ko 문구만 쓴다");

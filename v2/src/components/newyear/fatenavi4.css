@@ -2582,7 +2582,8 @@
 }
 
 .ny-premium .ny-report-pillars-wrap,
-.ny-premium .ny-report-elements-wrap {
+.ny-premium .ny-report-elements-wrap,
+.ny-premium .ny-report-daewoon-wrap {
   width: calc(100% + 2rem);
   margin-left: -1rem;
   margin-right: -1rem;
@@ -2590,6 +2591,85 @@
   border-radius: 0;
   background: rgb(255 255 255 / 0.38);
   box-shadow: none;
+}
+
+.ny-premium .ny-report-daewoon-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ny-premium .ny-report-daewoon-table {
+  width: 100%;
+  min-width: 18rem;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.ny-premium .ny-report-daewoon-table th,
+.ny-premium .ny-report-daewoon-table td {
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid rgb(28 28 28 / 0.08);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ny-premium .ny-report-daewoon-table th {
+  color: rgb(28 28 28 / 0.55);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.ny-premium .ny-report-daewoon-table td {
+  color: #1c1c1c;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+}
+
+.ny-premium .ny-report-daewoon-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.ny-premium .ny-report-daewoon-rating-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  flex: none;
+  background: rgb(28 28 28 / 0.28);
+}
+
+.ny-premium .ny-report-daewoon-rating--good {
+  color: #1f6b3a;
+}
+
+.ny-premium .ny-report-daewoon-rating--good .ny-report-daewoon-rating-dot {
+  background: #2f9e5b;
+}
+
+.ny-premium .ny-report-daewoon-rating--ok {
+  color: rgb(28 28 28 / 0.62);
+}
+
+.ny-premium .ny-report-daewoon-rating--ok .ny-report-daewoon-rating-dot {
+  background: #8a8f98;
+}
+
+.ny-premium .ny-report-daewoon-rating--warn {
+  color: #8a6a00;
+}
+
+.ny-premium .ny-report-daewoon-rating--warn .ny-report-daewoon-rating-dot {
+  background: #e0b400;
+}
+
+.ny-premium .ny-report-daewoon-rating--mixed {
+  color: #a12828;
+}
+
+.ny-premium .ny-report-daewoon-rating--mixed .ny-report-daewoon-rating-dot {
+  background: #d64545;
 }
 
 .ny-premium .ny-report-pillars {
