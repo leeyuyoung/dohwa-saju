@@ -36,17 +36,19 @@ type StructuredReportRequest<T> = {
   schemaName: string;
   schema: object;
   parse: (json: unknown) => T;
+  /** 지정 시 OPENAI_MODEL 대신 이 모델 사용 (종합사주 등) */
+  model?: string;
 };
 
-function readConfig() {
+function readConfig(modelOverride?: string) {
   const apiKey = process.env.OPENAI_API_KEY;
-  const model = process.env.OPENAI_MODEL;
+  const model = modelOverride?.trim() || process.env.OPENAI_MODEL?.trim() || "";
   if (!apiKey || !model) throw new AiReportError("CONFIG", "OPENAI_API_KEY 또는 OPENAI_MODEL이 설정되지 않았습니다.");
   return { apiKey, model };
 }
 
 async function requestOnce<T>(request: StructuredReportRequest<T>): Promise<T> {
-  const { apiKey, model } = readConfig();
+  const { apiKey, model } = readConfig(request.model);
   let response: Response;
   try {
     response = await fetch(OPENAI_RESPONSES_URL, {
