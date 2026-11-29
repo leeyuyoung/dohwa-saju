@@ -5,6 +5,7 @@ import { NewYearShell } from "@/components/newyear/NewYearShell";
 import { ReadingCountBubble } from "@/components/newyear/ReadingCountBubble";
 import { type FateNaviThemeId, themeOf } from "@/lib/constants/fatenaviTheme";
 import { NEWYEAR_LEGAL_LINKS } from "@/lib/constants/legal";
+import { PremiumReportPreview } from "@/components/newyear/PremiumReportPreview";
 import { PremiumToc } from "@/components/newyear/PremiumToc";
 import {
   NEWYEAR_LIST_PRICE,
@@ -289,6 +290,8 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
 
             <PremiumToc />
           </section>
+
+          <PremiumReportPreview />
 
           <footer className="ny-premium-legal">
             <p>

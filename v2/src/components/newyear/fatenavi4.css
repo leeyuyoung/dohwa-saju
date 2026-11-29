@@ -781,6 +781,173 @@
   word-break: keep-all;
 }
 
+.ny-premium-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.15rem;
+  padding: 0;
+  background: none;
+}
+
+.ny-premium-preview-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0;
+}
+
+.ny-premium-preview-title {
+  margin: 0;
+  color: #1c1c1c;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: clamp(1.2rem, 4.8vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ny-premium-preview-lead {
+  margin: 0;
+  color: rgb(28 28 28 / 0.55);
+  font-family: var(--font-gothic), "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: -0.01em;
+}
+
+.ny-premium-preview-scroll {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  /* 왼쪽은 제목과 동일 선, 오른쪽만 스크롤용으로 빠져나감 */
+  width: calc(100% + 1rem);
+  margin-left: 0;
+  margin-right: -1rem;
+  padding: 0 1rem 0.3rem 0;
+  background: none;
+  scrollbar-width: none;
+}
+
+.ny-premium-preview-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ny-premium-preview-card {
+  flex: 0 0 calc((100% - 1.2rem) / 4);
+  width: calc((100% - 1.2rem) / 4);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgb(28 28 28 / 0.1);
+  border-radius: 10px;
+  background: #f5f3ee;
+  box-shadow: 0 2px 8px rgb(28 28 28 / 0.1);
+  scroll-snap-align: start;
+  cursor: zoom-in;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: left;
+}
+
+.ny-premium-preview-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.ny-premium-preview-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 1rem 1.5rem;
+}
+
+.ny-premium-preview-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgb(12 10 9 / 0.72);
+  cursor: pointer;
+}
+
+.ny-premium-preview-lightbox-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 26rem);
+  max-height: min(88dvh, 52rem);
+}
+
+.ny-premium-preview-lightbox-img {
+  display: block;
+  width: 100%;
+  max-height: calc(88dvh - 3.5rem);
+  object-fit: contain;
+  border-radius: 12px;
+  background: #f5f3ee;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.35);
+}
+
+.ny-premium-preview-lightbox-close {
+  position: absolute;
+  top: -0.15rem;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: #1c1c1c;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+}
+
+.ny-premium-preview-lightbox-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: #f7f2ea;
+  font-family: var(--font-gothic), "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.ny-premium-preview-lightbox-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgb(247 242 234 / 0.28);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: #f7f2ea;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ny-premium-preview-lightbox-count {
+  min-width: 3.5rem;
+  text-align: center;
+  color: rgb(247 242 234 / 0.82);
+}
+
 .ny-premium-toc-section-num {
   color: rgb(28 28 28 / 0.42);
   font-variant-numeric: tabular-nums;
