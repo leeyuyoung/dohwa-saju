@@ -9,15 +9,15 @@ import { previewNewYearReportView, toNewYearReportView } from "@/lib/server/newy
 import { getAnalysisStore } from "@/lib/server/store";
 
 export const metadata: Metadata = {
-  title: "인생 설계서",
+  title: "종합 리포트",
   robots: { index: false, follow: false },
 };
 
 const WAITING = [
-  "인생 경로를 놓고 있습니다.",
-  "오행과 십성이 어디서 힘을 쓰는지 보고 있습니다.",
-  "앞으로 10년과 올해의 달을 차례로 펼치고 있습니다.",
-  "우회로에 남길 말을 고르고 있습니다.",
+  "인생 설계서 1~14장을 준비하고 있습니다.",
+  "타고난 사주와 성격부터 풀어 쓰고 있습니다.",
+  "대운·재물·직업·인연 장을 이어 쓰고 있습니다.",
+  "2027년 종합·분야·월별 운세를 정리하고 있습니다.",
 ] as const;
 
 export default async function NewYearReportPage({ params }: { params: Promise<{ token: string }> }) {

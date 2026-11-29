@@ -5,10 +5,10 @@ import { NewYearShell } from "@/components/newyear/NewYearShell";
 import { ReadingCountBubble } from "@/components/newyear/ReadingCountBubble";
 import { type FateNaviThemeId, themeOf } from "@/lib/constants/fatenaviTheme";
 import { NEWYEAR_LEGAL_LINKS } from "@/lib/constants/legal";
+import { PremiumToc } from "@/components/newyear/PremiumToc";
 import {
   NEWYEAR_LIST_PRICE,
   NEWYEAR_REPORT_PRICE,
-  PREMIUM_TOC_PARTS,
   PRODUCT_NEWYEAR,
 } from "@/lib/constants/newyear";
 import { formatPrice } from "@/lib/constants/service";
@@ -186,7 +186,7 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
           </section>
 
           <section className="ny-premium-compare" aria-label="비교">
-            <h2 className="ny-premium-compare-title">한 번 듣고 끝내시겠어요?</h2>
+            <h2 className="ny-premium-compare-title">두고두고 꺼내 보는 평생 사주</h2>
             <div className="ny-premium-compare-grid">
               <article className="ny-premium-compare-card is-before">
                 <p className="ny-premium-compare-label">일반 철학관</p>
@@ -208,10 +208,17 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
                   <li>원국부터 실행 포인트까지</li>
                   <li>100세 인생 분석</li>
                   <li>적어 주신 고민까지 반영</li>
-                  <li>이메일로 평생 소장</li>
+                  <li>이메일·PDF로 평생소장</li>
                 </ul>
               </article>
             </div>
+            <p className="ny-premium-compare-foot">
+              <span className="ny-premium-compare-foot-lead">
+                가격은 <mark className="ny-premium-compare-foot-mark">낮추고</mark>, 내용은 더{" "}
+                <mark className="ny-premium-compare-foot-mark">알차게</mark>.
+              </span>
+              <span className="ny-premium-compare-foot-sub">후회하지 않으실 겁니다.</span>
+            </p>
           </section>
 
           <section className="ny-premium-kakao" aria-label="카톡 실제 후기">
@@ -268,37 +275,10 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
             <div className="ny-premium-toc-head">
               <span className="ny-premium-toc-mark" aria-hidden />
               <h2 className="ny-premium-toc-title">목차</h2>
-              <p className="ny-premium-toc-lead">총 17장 · 한 권 분량</p>
+              <p className="ny-premium-toc-lead">총 15장 · 한 권 분량</p>
             </div>
 
-            <div className="ny-premium-toc-parts">
-              {(() => {
-                let chapterNo = 0;
-                return PREMIUM_TOC_PARTS.map((part) => (
-                  <div key={part.part} className="ny-premium-toc-part">
-                    <h3 className="ny-premium-toc-part-title">
-                      <span className="ny-premium-toc-diamond" aria-hidden />
-                      <span>
-                        제{part.part}부. {part.title}
-                      </span>
-                    </h3>
-                    <ul className="ny-premium-toc-chapters">
-                      {part.chapters.map((title) => {
-                        chapterNo += 1;
-                        return (
-                          <li key={title}>
-                            <span className="ny-premium-toc-num">
-                              {String(chapterNo).padStart(2, "0")}
-                            </span>
-                            <span>{title}</span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                ));
-              })()}
-            </div>
+            <PremiumToc />
           </section>
 
           <footer className="ny-premium-legal">
