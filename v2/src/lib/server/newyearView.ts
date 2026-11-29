@@ -201,8 +201,12 @@ function sampleRecord(paidAt: number | null): AnalysisRecord {
 function chapterDirCandidates(): string[] {
   const cwd = process.cwd();
   return [
+    // 로컬 재생성 결과(있으면 우선)
     path.join(cwd, "tmp", "report-out", "chapters"),
     path.join(cwd, "v2", "tmp", "report-out", "chapters"),
+    // 배포본: 이유영 샘플 (Vercel 등 tmp 없을 때)
+    path.join(cwd, "content", "sample-report", "chapters"),
+    path.join(cwd, "v2", "content", "sample-report", "chapters"),
   ];
 }
 
@@ -271,7 +275,7 @@ export function sampleNewYearFreeView(): NewYearFreeView {
   return toNewYearFreeView(sampleRecord(null));
 }
 
-/** 결제 없이 유료 화면 레이아웃만 본다. 본문은 tmp/report-out 또는 플레이스홀더. */
+/** 결제 없이 유료 화면을 본다. 본문은 content/sample-report(또는 로컬 tmp). */
 export function sampleNewYearReportView(): NewYearReportView {
   return buildReportView(sampleRecord(Date.now()));
 }
