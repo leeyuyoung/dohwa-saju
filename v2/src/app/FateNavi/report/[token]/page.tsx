@@ -37,7 +37,12 @@ export default async function NewYearReportPage({ params }: { params: Promise<{ 
   const report = toNewYearReportView(record);
   if (!report) {
     return (
-      <NewYearShell theme="premium" tone="ink" showHeader={false} showFooter={false}>
+      <NewYearShell
+        theme="premium"
+        tone="ink"
+        showFooter={false}
+        headerBanner="/images/fatenavi4/checkout-hero.jpg"
+      >
         <NewYearAfterPayLoading token={token} revealOnReady />
       </NewYearShell>
     );

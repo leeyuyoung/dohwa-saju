@@ -1827,24 +1827,26 @@
   min-height: calc(100dvh - 2rem);
 }
 
-/* 결제 완료 후 리포트 생성 안내 */
-.ny-premium:has(.ny-afterpay) {
+/* 결제 완료 후 리포트 생성 안내 — 연한 크림 바탕 */
+.ny-premium:has(.ny-afterpay),
+.ny-premium:has(.ny-afterpay).ny-ink,
+.ny-premium:has(.ny-afterpay) .ny-frame,
+.ny-premium:has(.ny-afterpay).ny-ink .ny-frame {
   min-height: 100dvh;
-  background: #fcfbf9;
-}
-
-.ny-premium:has(.ny-afterpay) .ny-frame {
-  min-height: 100dvh;
-  background: #fcfbf9;
+  background: #f5f3ee !important;
 }
 
 .ny-premium:has(.ny-afterpay) .ny-main {
   padding: 0;
-  background: #fcfbf9;
+  background: #f5f3ee !important;
+}
+
+.ny-premium .ny-afterpay {
+  background: #f5f3ee;
 }
 
 .ny-premium:has(.ny-afterpay.is-ready) .ny-sticky-cta {
-  background: linear-gradient(180deg, rgb(252 251 249 / 0) 0%, rgb(252 251 249 / 0.92) 40%, #fcfbf9 72%);
+  background: linear-gradient(180deg, rgb(245 243 238 / 0) 0%, rgb(245 243 238 / 0.92) 40%, #f5f3ee 72%);
 }
 
 .ny-premium:has(.ny-report) .ny-main {
@@ -1854,11 +1856,11 @@
 
 .ny-premium .ny-afterpay {
   display: flex;
-  min-height: calc(100dvh - 1rem);
+  min-height: auto;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  padding: 3.75rem 1.35rem 6.5rem;
+  justify-content: flex-start;
+  padding: 2rem 1.35rem 3.25rem;
   text-align: left;
   font-family: var(--font-gothic), "Pretendard", "Apple SD Gothic Neo", sans-serif;
 }
@@ -2038,7 +2040,7 @@
   margin-top: 1.35rem;
   padding: 1.15rem 1.1rem 1.2rem;
   border-radius: 12px;
-  background: #f3f0ec;
+  background: #ebe6dc;
 }
 
 .ny-premium .ny-afterpay-delivery-title {

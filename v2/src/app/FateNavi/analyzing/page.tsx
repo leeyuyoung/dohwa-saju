@@ -10,7 +10,12 @@ export const metadata: Metadata = {
 
 export default function FateNaviAnalyzingPage() {
   return (
-    <NewYearShell theme="premium" tone="ink" showHeader={false} showFooter={false}>
+    <NewYearShell
+      theme="premium"
+      tone="ink"
+      showFooter={false}
+      headerBanner="/images/fatenavi4/checkout-hero.jpg"
+    >
       <Suspense fallback={<div className="ny-form min-h-[40vh]" aria-hidden />}>
         <NewYearAnalyzing theme="premium" />
       </Suspense>
