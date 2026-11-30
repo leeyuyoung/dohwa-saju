@@ -7,6 +7,8 @@ import { StickyFormCta } from "@/components/newyear/StickyFormCta";
 
 const POLL_MS = 3000;
 const RETRY_COOLDOWN_MS = 60_000;
+/** 생성 중인데 이 시간 넘게 갱신이 없고 실행 중인 잠금도 없으면 화면이 재개 요청을 한 번 더 보낸다(워치독과 이중 안전장치). */
+const STALL_RESUME_MS = 90_000;
 const STEP1_DONE_MS = 520;
 /** 미리보기: step1 체크 후 step2 스피너 유지 시간 */
 const DEMO_STEP2_SPIN_MS = 1700;
@@ -139,6 +141,7 @@ export function NewYearAfterPayLoading({
   const [phase, setPhase] = useState<Phase>("generating");
   const [step1, setStep1] = useState<StepStatus>("pending");
   const [step2, setStep2] = useState<StepStatus>("pending");
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const reportHref = demoReady
     ? "/FateNavi/report/sample"
     : `/FateNavi/report/${token}`;
@@ -192,14 +195,17 @@ export function NewYearAfterPayLoading({
       triggeredOnce.current = true;
       lastRetryAt.current = now;
       try {
-        await fetch(`/api/analysis/${token}`, { method: "POST" });
+        // 장 하나가 끝날 때까지 응답이 오지 않으므로 폴링을 막지 않게 기다리지 않는다.
+        void fetch(`/api/analysis/${token}`, { method: "POST" }).catch(() => {
+          // 조용히 다음 폴링에서 다시 시도
+        });
       } catch {
         // 조용히 다음 폴링에서 다시 시도
       }
     };
 
     const poll = async () => {
-      await triggerGeneration();
+      void triggerGeneration();
 
       while (active) {
         try {
@@ -208,6 +214,10 @@ export function NewYearAfterPayLoading({
             status?: string;
             paid?: boolean;
             reportReady?: boolean;
+            chaptersDone?: number;
+            chaptersTotal?: number;
+            idleMs?: number;
+            running?: boolean;
           };
 
           if (data.reportReady) {
@@ -215,9 +225,26 @@ export function NewYearAfterPayLoading({
             return;
           }
 
+          if (active && typeof data.chaptersDone === "number" && typeof data.chaptersTotal === "number") {
+            const done = data.chaptersDone;
+            const total = data.chaptersTotal;
+            setProgress((prev) => (prev && prev.done === done && prev.total === total ? prev : { done, total }));
+          }
+
+          // 생성 중인데 한참 갱신이 없고 실행 중인 잠금도 없다 → 멈춘 것. 재개 요청(쿨다운 적용).
+          if (
+            data.paid &&
+            data.status === "generating" &&
+            !data.running &&
+            typeof data.idleMs === "number" &&
+            data.idleMs > STALL_RESUME_MS
+          ) {
+            void triggerGeneration();
+          }
+
           // failed·미결제·네트워크 오류 모두 생성 중 UI 유지. 실패 시만 조용히 재시도.
           if (data.status === "failed" || (data.paid && data.status !== "generating")) {
-            await triggerGeneration();
+            void triggerGeneration();
           }
         } catch {
           // 다음 폴링
@@ -278,7 +305,13 @@ export function NewYearAfterPayLoading({
               <StepIcon status={step2} />
               <span className="ny-afterpay-step-label">사주 분석 및 리포트 생성</span>
               <span className="ny-afterpay-step-state">
-                {step2 === "done" ? "완료" : step2 === "active" ? "진행 중" : "대기 중"}
+                {step2 === "done"
+                  ? "완료"
+                  : step2 === "active"
+                    ? progress && progress.total > 0
+                      ? `진행 중 ${Math.min(progress.done, progress.total)}/${progress.total}장`
+                      : "진행 중"
+                    : "대기 중"}
               </span>
             </li>
             <li className={`ny-afterpay-step${step3Class}`}>

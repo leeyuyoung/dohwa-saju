@@ -23,6 +23,10 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/analysis/[t
       reportReady: storedReport(record) !== null,
       product: productOf(record),
       chaptersDone: isAiSajuChaptersReport(record.report) ? record.report.chapters.length : 0,
+      chaptersTotal: record.concern?.trim() ? 15 : 14,
+      // 화면이 "멈췄는지" 판단하는 용도. 서버 시계 기준이라 기기 시계 오차와 무관하다.
+      idleMs: Math.max(0, Date.now() - record.updatedAt),
+      running: record.reportLeaseUntil !== null && record.reportLeaseUntil > Date.now(),
     },
     { headers: NO_STORE },
   );
