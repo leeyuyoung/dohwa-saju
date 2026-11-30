@@ -40,6 +40,10 @@ export async function sendReportFailureAlert(record: AnalysisRecord): Promise<bo
       }).format(new Date(record.paidAt))
     : "—";
   const reason = record.reportError?.trim() || "사유 없음";
+  const duoNote =
+    record.duoPack && record.duoPeerToken
+      ? `2인 팩 (${record.duoRole ?? "?"}) · peer=${record.duoPeerToken}`
+      : null;
   const subject = `[${SERVICE.name}] 리포트 생성 실패 · ${record.name}`;
   const text = [
     "결제됐는데 리포트 생성이 실패했습니다. 수동으로 재생성·메일 발송이 필요합니다.",
@@ -49,6 +53,7 @@ export async function sendReportFailureAlert(record: AnalysisRecord): Promise<bo
     `결제: ${paidAt}`,
     `사유: ${reason}`,
     `token: ${record.token}`,
+    ...(duoNote ? [duoNote] : []),
     "",
     `리포트: ${reportUrl}`,
     `관리자: ${adminUrl}`,
@@ -64,6 +69,7 @@ export async function sendReportFailureAlert(record: AnalysisRecord): Promise<bo
     <li>결제: ${escapeHtml(paidAt)}</li>
     <li>사유: ${escapeHtml(reason)}</li>
     <li>token: <code>${escapeHtml(record.token)}</code></li>
+    ${duoNote ? `<li>${escapeHtml(duoNote)}</li>` : ""}
   </ul>
   <p><a href="${escapeHtml(reportUrl)}">리포트 링크</a> · <a href="${escapeHtml(adminUrl)}">관리자</a></p>
 </body></html>`;

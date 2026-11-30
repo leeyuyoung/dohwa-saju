@@ -16,6 +16,23 @@ import type { AttributionInput, RelationshipStatus } from "@/lib/validation/anal
 export type StoredAiReport = AiReportV1 | AiReportV2 | AiNewYearReport | AiSajuChaptersReport;
 export type Attribution = AttributionInput;
 
+/** 2인 팩에서 결제 전 보관하는 상대 사주 입력. 결제 확정 후 peer analysis로 만들고 비운다. */
+export type DuoPartnerInput = {
+  name: string;
+  gender: "male" | "female";
+  calendarType: "solar" | "lunar";
+  isLeapMonth: boolean;
+  year: number;
+  month: number;
+  day: number;
+  hour: number | null;
+  minute: number | null;
+  birthTimeUnknown: boolean;
+  concern?: string | null;
+};
+
+export type DuoRole = "primary" | "partner";
+
 /** 유료 리포트 생성 상태. 무료 결과는 만세력 계산만으로 만들어 처음부터 ready다. */
 export type AnalysisStatus = "generating" | "ready" | "failed";
 
@@ -60,6 +77,14 @@ export type AnalysisRecord = {
   reportLeaseUntil: number | null;
   /** 잠금을 잡은 실행의 소유 토큰. 저장은 이 토큰이 일치할 때만 반영한다. */
   reportLeaseToken: string | null;
+  /** 2인 팩 결제 건이면 true. */
+  duoPack: boolean;
+  /** 2인 팩일 때 상대(또는 본인) 분석 token. */
+  duoPeerToken: string | null;
+  /** 2인 팩에서 결제자(본인)=primary, 함께 볼 사람=partner. */
+  duoRole: DuoRole | null;
+  /** 결제 전 상대 입력. peer 생성 후 null. */
+  duoPartner: DuoPartnerInput | null;
 };
 
 export type OrderStatus = "pending" | "paid" | "canceled";

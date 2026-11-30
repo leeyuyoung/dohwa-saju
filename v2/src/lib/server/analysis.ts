@@ -115,6 +115,10 @@ export async function createAnalysis(input: AnalysisInput, product: ProductId = 
     reportAlertSentAt: null,
     reportLeaseUntil: null,
     reportLeaseToken: null,
+    duoPack: false,
+    duoPeerToken: null,
+    duoRole: null,
+    duoPartner: null,
     phone: null,
     marketingOptIn: null,
     relationshipStatus: input.relationshipStatus,
@@ -159,6 +163,61 @@ export async function createAnalysis(input: AnalysisInput, product: ProductId = 
   return record;
 }
 
+/**
+ * 2인 팩 primary에 저장된 상대 입력으로 peer analysis를 만든다.
+ * 이미 peer가 있으면 그 token을 돌려준다. 상대 입력이 없으면 null.
+ */
+async function ensureDuoPartnerAnalysis(primary: AnalysisRecord): Promise<string | null> {
+  const store = getAnalysisStore();
+  if (primary.duoPeerToken) {
+    const existing = await store.get(primary.duoPeerToken);
+    if (existing) return primary.duoPeerToken;
+  }
+  const partner = primary.duoPartner;
+  if (!partner) return null;
+
+  const concern = typeof partner.concern === "string" ? partner.concern.trim() : "";
+  const peer = await createAnalysis(
+    {
+      name: partner.name,
+      gender: partner.gender,
+      birth: {
+        calendarType: partner.calendarType,
+        isLeapMonth: partner.isLeapMonth,
+        year: partner.year,
+        month: partner.month,
+        day: partner.day,
+        hour: partner.birthTimeUnknown ? null : partner.hour,
+        minute: partner.birthTimeUnknown ? null : partner.minute,
+      },
+      relationshipStatus: "solo",
+      concern: concern || null,
+      job: null,
+      attribution: null,
+    },
+    PRODUCT_NEWYEAR,
+  );
+
+  const paidAt = primary.paidAt ?? Date.now();
+  await store.update(peer.token, {
+    email: primary.email,
+    phone: primary.phone,
+    marketingOptIn: primary.marketingOptIn,
+    paidAt,
+    duoPack: true,
+    duoRole: "partner",
+    duoPeerToken: primary.token,
+    duoPartner: null,
+  });
+  await store.update(primary.token, {
+    duoPack: true,
+    duoRole: "primary",
+    duoPeerToken: peer.token,
+    duoPartner: null,
+  });
+  return peer.token;
+}
+
 /** 결제가 확인된 분석을 열고 리포트 생성을 시작한다. 결제 승인 검증을 마친 서버 코드에서만 호출한다. */
 export async function markAnalysisPaid(token: string): Promise<boolean> {
   const store = getAnalysisStore();
@@ -166,15 +225,34 @@ export async function markAnalysisPaid(token: string): Promise<boolean> {
   if (!record) return false;
   if (record.paidAt === null) {
     await store.update(token, { paidAt: Date.now() });
-    if (storedReport(record)) after(() => sendReportEmail(record));
   }
+
+  // 2인 팩: 상대 analysis를 만들고 양쪽 생성을 시작한다. 메일은 둘 다 끝난 뒤에만 보낸다.
+  let peerToken: string | null = null;
+  if (record.duoPack || record.duoPartner) {
+    const latest = await store.get(token);
+    if (latest) peerToken = await ensureDuoPartnerAnalysis(latest);
+  }
+
+  const refreshed = await store.get(token);
+  if (refreshed && storedReport(refreshed)) {
+    // 이미 완성본이 있으면(재결제 등) 메일 조건을 다시 본다.
+    after(() => sendReportEmail(refreshed));
+  }
+
   await startReportGeneration(token);
+  if (peerToken) await startReportGeneration(peerToken);
   return true;
 }
 
-/** 환불된 리포트를 다시 잠근다. */
+/** 환불된 리포트를 다시 잠근다. 2인 팩이면 상대도 함께 잠근다. */
 export async function revokeAnalysisPaid(token: string): Promise<void> {
-  await getAnalysisStore().update(token, { paidAt: null });
+  const store = getAnalysisStore();
+  const record = await store.get(token);
+  await store.update(token, { paidAt: null });
+  if (record?.duoPeerToken) {
+    await store.update(record.duoPeerToken, { paidAt: null });
+  }
 }
 
 /**

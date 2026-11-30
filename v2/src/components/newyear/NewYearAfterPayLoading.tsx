@@ -141,12 +141,20 @@ export function NewYearAfterPayLoading({
   const [phase, setPhase] = useState<Phase>("generating");
   const [step1, setStep1] = useState<StepStatus>("pending");
   const [step2, setStep2] = useState<StepStatus>("pending");
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [progress, setProgress] = useState<{
+    done: number;
+    total: number;
+    peerDone?: number;
+    peerTotal?: number;
+    duo?: boolean;
+  } | null>(null);
   const reportHref = demoReady
     ? "/FateNavi/report/sample"
     : `/FateNavi/report/${token}`;
   const lastRetryAt = useRef(0);
+  const peerLastRetryAt = useRef(0);
   const triggeredOnce = useRef(false);
+  const peerTriggered = useRef(false);
   const reportReadyRef = useRef(false);
   const isReady = phase === "ready";
 
@@ -189,23 +197,24 @@ export function NewYearAfterPayLoading({
       setStep2("done");
     };
 
-    const triggerGeneration = async () => {
+    const triggerGeneration = (targetToken: string, isPeer = false) => {
       const now = Date.now();
-      if (triggeredOnce.current && now - lastRetryAt.current < RETRY_COOLDOWN_MS) return;
-      triggeredOnce.current = true;
-      lastRetryAt.current = now;
-      try {
-        // 장 하나가 끝날 때까지 응답이 오지 않으므로 폴링을 막지 않게 기다리지 않는다.
-        void fetch(`/api/analysis/${token}`, { method: "POST" }).catch(() => {
-          // 조용히 다음 폴링에서 다시 시도
-        });
-      } catch {
-        // 조용히 다음 폴링에서 다시 시도
+      if (!isPeer) {
+        if (triggeredOnce.current && now - lastRetryAt.current < RETRY_COOLDOWN_MS) return;
+        triggeredOnce.current = true;
+        lastRetryAt.current = now;
+      } else {
+        if (peerTriggered.current && now - peerLastRetryAt.current < RETRY_COOLDOWN_MS) return;
+        peerTriggered.current = true;
+        peerLastRetryAt.current = now;
       }
+      void fetch(`/api/analysis/${targetToken}`, { method: "POST" }).catch(() => {
+        // 조용히 다음 폴링에서 다시 시도
+      });
     };
 
     const poll = async () => {
-      void triggerGeneration();
+      triggerGeneration(token);
 
       while (active) {
         try {
@@ -218,6 +227,16 @@ export function NewYearAfterPayLoading({
             chaptersTotal?: number;
             idleMs?: number;
             running?: boolean;
+            duoPack?: boolean;
+            peer?: {
+              token?: string;
+              reportReady?: boolean;
+              status?: string;
+              chaptersDone?: number;
+              chaptersTotal?: number;
+              idleMs?: number;
+              running?: boolean;
+            } | null;
           };
 
           if (data.reportReady) {
@@ -226,9 +245,28 @@ export function NewYearAfterPayLoading({
           }
 
           if (active && typeof data.chaptersDone === "number" && typeof data.chaptersTotal === "number") {
-            const done = data.chaptersDone;
-            const total = data.chaptersTotal;
-            setProgress((prev) => (prev && prev.done === done && prev.total === total ? prev : { done, total }));
+            const next = {
+              done: data.chaptersDone,
+              total: data.chaptersTotal,
+              duo: Boolean(data.duoPack),
+              peerDone: typeof data.peer?.chaptersDone === "number" ? data.peer.chaptersDone : undefined,
+              peerTotal: typeof data.peer?.chaptersTotal === "number" ? data.peer.chaptersTotal : undefined,
+            };
+            setProgress((prev) =>
+              prev &&
+              prev.done === next.done &&
+              prev.total === next.total &&
+              prev.peerDone === next.peerDone &&
+              prev.peerTotal === next.peerTotal &&
+              prev.duo === next.duo
+                ? prev
+                : next,
+            );
+          }
+
+          const peerToken = data.peer?.token;
+          if (peerToken && data.duoPack && !data.peer?.reportReady) {
+            triggerGeneration(peerToken, true);
           }
 
           // 생성 중인데 한참 갱신이 없고 실행 중인 잠금도 없다 → 멈춘 것. 재개 요청(쿨다운 적용).
@@ -239,12 +277,26 @@ export function NewYearAfterPayLoading({
             typeof data.idleMs === "number" &&
             data.idleMs > STALL_RESUME_MS
           ) {
-            void triggerGeneration();
+            triggerGeneration(token);
+          }
+          if (
+            peerToken &&
+            data.peer &&
+            !data.peer.reportReady &&
+            data.peer.status === "generating" &&
+            !data.peer.running &&
+            typeof data.peer.idleMs === "number" &&
+            data.peer.idleMs > STALL_RESUME_MS
+          ) {
+            triggerGeneration(peerToken, true);
           }
 
           // failed·미결제·네트워크 오류 모두 생성 중 UI 유지. 실패 시만 조용히 재시도.
-          if (data.status === "failed" || (data.paid && data.status !== "generating")) {
-            void triggerGeneration();
+          if (data.status === "failed" || (data.paid && data.status !== "generating" && !data.reportReady)) {
+            triggerGeneration(token);
+          }
+          if (peerToken && (data.peer?.status === "failed" || (data.peer && !data.peer.reportReady && data.peer.status !== "generating"))) {
+            triggerGeneration(peerToken, true);
           }
         } catch {
           // 다음 폴링
@@ -309,7 +361,9 @@ export function NewYearAfterPayLoading({
                   ? "완료"
                   : step2 === "active"
                     ? progress && progress.total > 0
-                      ? `진행 중 ${Math.min(progress.done, progress.total)}/${progress.total}장`
+                      ? progress.duo && typeof progress.peerDone === "number" && typeof progress.peerTotal === "number"
+                        ? `진행 중 본인 ${Math.min(progress.done, progress.total)}/${progress.total} · 상대 ${Math.min(progress.peerDone, progress.peerTotal)}/${progress.peerTotal}`
+                        : `진행 중 ${Math.min(progress.done, progress.total)}/${progress.total}장`
                       : "진행 중"
                     : "대기 중"}
               </span>

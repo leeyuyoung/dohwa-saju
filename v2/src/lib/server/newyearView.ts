@@ -203,6 +203,10 @@ function sampleRecord(paidAt: number | null): AnalysisRecord {
     reportAlertSentAt: null,
     reportLeaseUntil: null,
     reportLeaseToken: null,
+    duoPack: false,
+    duoPeerToken: null,
+    duoRole: null,
+    duoPartner: null,
   };
 }
 

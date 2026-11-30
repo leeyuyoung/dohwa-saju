@@ -11,22 +11,65 @@ const RETRY_LIMIT = { limit: 10, windowMs: 60 * 60 * 1000 };
 
 export const maxDuration = 300;
 
+function chapterProgress(record: {
+  report: unknown;
+  concern: string | null;
+  reportLeaseUntil: number | null;
+  updatedAt: number;
+}) {
+  return {
+    chaptersDone: isAiSajuChaptersReport(record.report) ? record.report.chapters.length : 0,
+    chaptersTotal: record.concern?.trim() ? 15 : 14,
+    idleMs: Math.max(0, Date.now() - record.updatedAt),
+    running: record.reportLeaseUntil !== null && record.reportLeaseUntil > Date.now(),
+  };
+}
+
 /** 리포트 생성 진행 상태만 알려준다. 리포트 내용은 이 응답에 담지 않는다. */
 export async function GET(_request: Request, ctx: RouteContext<"/api/analysis/[token]">) {
   const { token } = await ctx.params;
-  const record = TOKEN_PATTERN.test(token) ? await getAnalysisStore().get(token) : null;
+  const store = getAnalysisStore();
+  const record = TOKEN_PATTERN.test(token) ? await store.get(token) : null;
   if (!record) return Response.json({ status: "not_found" }, { status: 404, headers: NO_STORE });
+
+  const selfReady = storedReport(record) !== null;
+  const progress = chapterProgress(record);
+  let peer: {
+    token: string;
+    reportReady: boolean;
+    status: string;
+    chaptersDone: number;
+    chaptersTotal: number;
+    idleMs: number;
+    running: boolean;
+  } | null = null;
+
+  if (record.duoPack && record.duoPeerToken) {
+    const peerRecord = await store.get(record.duoPeerToken);
+    if (peerRecord) {
+      const peerProgress = chapterProgress(peerRecord);
+      peer = {
+        token: peerRecord.token,
+        reportReady: storedReport(peerRecord) !== null,
+        status: peerRecord.status,
+        ...peerProgress,
+      };
+    }
+  }
+
+  const duoPack = Boolean(record.duoPack && record.duoPeerToken);
+  // 2인 팩은 양쪽이 다 준비돼야 화면에서 완료로 본다.
+  const reportReady = duoPack ? selfReady && Boolean(peer?.reportReady) : selfReady;
+
   return Response.json(
     {
       status: record.status,
       paid: record.paidAt !== null,
-      reportReady: storedReport(record) !== null,
+      reportReady,
       product: productOf(record),
-      chaptersDone: isAiSajuChaptersReport(record.report) ? record.report.chapters.length : 0,
-      chaptersTotal: record.concern?.trim() ? 15 : 14,
-      // 화면이 "멈췄는지" 판단하는 용도. 서버 시계 기준이라 기기 시계 오차와 무관하다.
-      idleMs: Math.max(0, Date.now() - record.updatedAt),
-      running: record.reportLeaseUntil !== null && record.reportLeaseUntil > Date.now(),
+      ...progress,
+      duoPack,
+      peer,
     },
     { headers: NO_STORE },
   );

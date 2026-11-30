@@ -9,6 +9,8 @@ export type {
   AnalysisStatus,
   AnalysisStore,
   Attribution,
+  DuoPartnerInput,
+  DuoRole,
   FunnelEvent,
   FunnelStep,
   OrderMetaClick,

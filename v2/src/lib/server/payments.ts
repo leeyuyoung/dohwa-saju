@@ -21,7 +21,7 @@ import {
 } from "@/lib/constants/newyear";
 import { markAnalysisPaid, revokeAnalysisPaid } from "./analysis";
 import { sendMetaPurchaseEvent } from "./metaCapi";
-import { getAnalysisStore, type OrderMetaClick, type OrderRecord } from "./store";
+import { getAnalysisStore, type DuoPartnerInput, type OrderMetaClick, type OrderRecord } from "./store";
 
 const PAYAPP_API = "https://api.payapp.kr/oapi/v2";
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -121,31 +121,7 @@ export type CreatePayappOrderResult = {
  * 주문을 만들고 페이앱 결제 URL을 받는다.
  * var1=orderId, var2=token 으로 웹훅에서 주문을 찾는다.
  */
-export type CheckoutPartnerInput = {
-  name: string;
-  gender: "male" | "female";
-  calendarType: "solar" | "lunar";
-  isLeapMonth: boolean;
-  year: number;
-  month: number;
-  day: number;
-  hour: number | null;
-  minute: number | null;
-  birthTimeUnknown: boolean;
-  concern?: string | null;
-};
-
-function partnerConcernLine(partner: CheckoutPartnerInput) {
-  const birth = `${partner.year}.${String(partner.month).padStart(2, "0")}.${String(partner.day).padStart(2, "0")}`;
-  const calendar = partner.calendarType === "lunar" ? `음력${partner.isLeapMonth ? " 윤달" : ""}` : "양력";
-  const time = partner.birthTimeUnknown
-    ? "시간 모름"
-    : `${String(partner.hour ?? 0).padStart(2, "0")}:${String(partner.minute ?? 0).padStart(2, "0")}`;
-  const gender = partner.gender === "male" ? "남성" : "여성";
-  const base = `함께 볼 사람: ${partner.name} / ${gender} / ${calendar} ${birth} / ${time}`;
-  const concern = partner.concern?.trim();
-  return concern ? `${base}\n상대가 궁금한 점: ${concern}` : base;
-}
+export type CheckoutPartnerInput = DuoPartnerInput;
 
 export async function createPayappOrder(
   token: string,
@@ -168,21 +144,33 @@ export async function createPayappOrder(
     email: string;
     phone: string;
     marketingOptIn: boolean;
-    concern?: string | null;
+    duoPack?: boolean;
+    duoRole?: "primary" | null;
+    duoPartner?: DuoPartnerInput | null;
   } = { email, phone, marketingOptIn };
   if (pack === "duo" && partner) {
-    const line = partnerConcernLine(partner);
-    const previous = (record.concern ?? "").replace(/\n\n함께 볼 사람:[\s\S]*$/, "").trim();
-    patch.concern = previous ? `${previous}\n\n${line}` : line;
+    // 상대 사주는 별도 리포트로 뽑는다. concern 텍스트에 붙이지 않고 jsonb로만 보관한다.
+    patch.duoPack = true;
+    patch.duoRole = "primary";
+    patch.duoPartner = {
+      name: partner.name,
+      gender: partner.gender,
+      calendarType: partner.calendarType,
+      isLeapMonth: partner.isLeapMonth,
+      year: partner.year,
+      month: partner.month,
+      day: partner.day,
+      hour: partner.hour,
+      minute: partner.minute,
+      birthTimeUnknown: partner.birthTimeUnknown,
+      concern: partner.concern?.trim() || null,
+    };
+  } else if (productOf(record) === PRODUCT_NEWYEAR) {
+    patch.duoPack = false;
+    patch.duoRole = null;
+    patch.duoPartner = null;
   }
-  if (
-    record.email !== patch.email ||
-    record.phone !== patch.phone ||
-    record.marketingOptIn !== patch.marketingOptIn ||
-    (patch.concern !== undefined && record.concern !== patch.concern)
-  ) {
-    await store.update(token, patch);
-  }
+  await store.update(token, patch);
 
   const isNewyear = productOf(record) === PRODUCT_NEWYEAR;
   const amount = isNewyear

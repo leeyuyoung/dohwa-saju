@@ -46,6 +46,10 @@ type Row = {
   report_alert_sent_at: string | null;
   report_lease_until: string | null;
   report_lease_token: string | null;
+  duo_pack: boolean | null;
+  duo_peer_token: string | null;
+  duo_role: AnalysisRecord["duoRole"];
+  duo_partner: AnalysisRecord["duoPartner"];
 };
 
 type Patch = Partial<Omit<AnalysisRecord, "token" | "createdAt">>;
@@ -128,6 +132,10 @@ function toRow(record: AnalysisRecord): Row {
     report_alert_sent_at: record.reportAlertSentAt === null ? null : toIso(record.reportAlertSentAt),
     report_lease_until: record.reportLeaseUntil === null ? null : toIso(record.reportLeaseUntil),
     report_lease_token: record.reportLeaseToken,
+    duo_pack: record.duoPack,
+    duo_peer_token: record.duoPeerToken,
+    duo_role: record.duoRole,
+    duo_partner: record.duoPartner,
   };
 }
 
@@ -157,6 +165,10 @@ function fromRow(row: Row): AnalysisRecord {
     reportAlertSentAt: row.report_alert_sent_at == null ? null : Date.parse(row.report_alert_sent_at),
     reportLeaseUntil: row.report_lease_until == null ? null : Date.parse(row.report_lease_until),
     reportLeaseToken: row.report_lease_token ?? null,
+    duoPack: Boolean(row.duo_pack),
+    duoPeerToken: row.duo_peer_token ?? null,
+    duoRole: row.duo_role === "primary" || row.duo_role === "partner" ? row.duo_role : null,
+    duoPartner: row.duo_partner ?? null,
   };
 }
 
@@ -185,6 +197,10 @@ function patchToRow(patch: Patch): Partial<Row> {
     row.report_lease_until = patch.reportLeaseUntil === null ? null : toIso(patch.reportLeaseUntil);
   }
   if (patch.reportLeaseToken !== undefined) row.report_lease_token = patch.reportLeaseToken;
+  if (patch.duoPack !== undefined) row.duo_pack = patch.duoPack;
+  if (patch.duoPeerToken !== undefined) row.duo_peer_token = patch.duoPeerToken;
+  if (patch.duoRole !== undefined) row.duo_role = patch.duoRole;
+  if (patch.duoPartner !== undefined) row.duo_partner = patch.duoPartner;
   return row;
 }
 
@@ -388,6 +404,10 @@ export class SupabaseAnalysisStore implements AnalysisStore {
       "report_error",
       "report_retry_count",
       "report_alert_sent_at",
+      "duo_pack",
+      "duo_peer_token",
+      "duo_role",
+      "duo_partner",
     ].join(",");
     const pageSize = 1000;
     const records: AnalysisRecord[] = [];
