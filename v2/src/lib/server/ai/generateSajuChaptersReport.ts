@@ -96,8 +96,11 @@ function mergeReport(
 export async function generateNextSajuChaptersBatch(args: {
   profile: SajuProfile;
   concern: string | null;
+  relationshipStatus?: string | null;
   previous: AiSajuChaptersReport | null;
   token: string;
+  /** 이 시각(ms epoch)까지 이 호출을 끝내야 한다(함수 maxDuration에서 저장·다음 호출 여유를 뺀 값). */
+  deadlineAt?: number;
 }): Promise<{ report: AiSajuChaptersReport; complete: boolean; generated: number[] }> {
   const hasConcern = Boolean(args.concern?.trim());
   const missing = missingChapters(args.previous, hasConcern);
@@ -108,7 +111,11 @@ export async function generateNextSajuChaptersBatch(args: {
 
   const batch = nextBatch(missing);
   const saju = sajuCalcFromProfile(args.profile);
-  const user = userInfoFromRecord({ profile: args.profile, concern: args.concern });
+  const user = userInfoFromRecord({
+    profile: args.profile,
+    concern: args.concern,
+    relationshipStatus: args.relationshipStatus,
+  });
   const outDir = path.join(os.tmpdir(), "saju-report", args.token, `batch-${batch.join("-")}-${Date.now()}`);
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -131,6 +138,7 @@ export async function generateNextSajuChaptersBatch(args: {
     // 장당 ~80초. 시도 2회로 묶고 salvage/escalate 추가 호출을 막아 300s 안에 저장한다.
     maxAttempts: 2,
     serverlessSafe: true,
+    deadlineAt: args.deadlineAt,
     seedLedger: args.previous?.ledger,
   });
 

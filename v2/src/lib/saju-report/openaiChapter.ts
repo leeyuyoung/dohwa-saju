@@ -62,6 +62,8 @@ export async function fetchChapterFromOpenAI(args: {
   system: string;
   user: string;
   model?: string;
+  /** 호출 제한. 함수 maxDuration 안에 저장까지 끝나도록 남은 예산으로 줄여 넘긴다. */
+  timeoutMs?: number;
 }): Promise<{ text: string; usage: TokenUsage }> {
   const { apiKey, model } = readConfig(args.model);
   let response: Response;
@@ -76,7 +78,7 @@ export async function fetchChapterFromOpenAI(args: {
         max_output_tokens: MAX_OUTPUT_TOKENS,
         store: false,
       }),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, args.timeoutMs ?? REQUEST_TIMEOUT_MS)),
     });
   } catch (error) {
     const timedOut = error instanceof DOMException && error.name === "TimeoutError";

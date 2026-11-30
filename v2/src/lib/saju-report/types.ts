@@ -20,6 +20,10 @@ export type UserInfo = {
   birth: string;
   age: string;
   concern?: string;
+  /** premium: solo | coupled | married (legacy unmarried → solo) */
+  relationshipStatus?: string;
+  /** 화면 표시용. 예: 연애, 기혼 */
+  relationshipLabel?: string;
 };
 
 export type TokenUsage = {
@@ -64,12 +68,15 @@ export type PipelineOptions = {
    * salvage/escalate API를 건너뛰고 재시도 소진 시 최소 위반본을 바로 채택한다.
    */
   serverlessSafe?: boolean;
+  /** 이 시각(ms epoch)까지 끝내야 한다. 시도별 타임아웃을 남은 시간으로 줄이고 시간이 모자라면 재시도하지 않는다. */
+  deadlineAt?: number;
   /** 1–4 / 5–10 / 11–14 그룹 병렬 */
   parallel?: boolean;
   fetchChapter?: (args: {
     system: string;
     user: string;
     model: string;
+    timeoutMs?: number;
   }) => Promise<{ text: string; usage: TokenUsage }>;
 };
 

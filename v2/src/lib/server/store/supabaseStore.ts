@@ -1,5 +1,7 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import { PRODUCT_DOHWA, PRODUCT_NEWYEAR, productOf, type ProductId } from "@/lib/constants/newyear";
 import type { FunnelStep } from "@/lib/funnelSteps";
 import {
@@ -42,6 +44,8 @@ type Row = {
   report_error: string | null;
   report_retry_count: number | null;
   report_alert_sent_at: string | null;
+  report_lease_until: string | null;
+  report_lease_token: string | null;
 };
 
 type Patch = Partial<Omit<AnalysisRecord, "token" | "createdAt">>;
@@ -122,6 +126,8 @@ function toRow(record: AnalysisRecord): Row {
     report_error: record.reportError,
     report_retry_count: record.reportRetryCount,
     report_alert_sent_at: record.reportAlertSentAt === null ? null : toIso(record.reportAlertSentAt),
+    report_lease_until: record.reportLeaseUntil === null ? null : toIso(record.reportLeaseUntil),
+    report_lease_token: record.reportLeaseToken,
   };
 }
 
@@ -149,6 +155,8 @@ function fromRow(row: Row): AnalysisRecord {
     reportError: row.report_error ?? null,
     reportRetryCount: row.report_retry_count ?? 0,
     reportAlertSentAt: row.report_alert_sent_at == null ? null : Date.parse(row.report_alert_sent_at),
+    reportLeaseUntil: row.report_lease_until == null ? null : Date.parse(row.report_lease_until),
+    reportLeaseToken: row.report_lease_token ?? null,
   };
 }
 
@@ -173,6 +181,10 @@ function patchToRow(patch: Patch): Partial<Row> {
   if (patch.reportAlertSentAt !== undefined) {
     row.report_alert_sent_at = patch.reportAlertSentAt === null ? null : toIso(patch.reportAlertSentAt);
   }
+  if (patch.reportLeaseUntil !== undefined) {
+    row.report_lease_until = patch.reportLeaseUntil === null ? null : toIso(patch.reportLeaseUntil);
+  }
+  if (patch.reportLeaseToken !== undefined) row.report_lease_token = patch.reportLeaseToken;
   return row;
 }
 
@@ -246,30 +258,72 @@ export class SupabaseAnalysisStore implements AnalysisStore {
     });
   }
 
-  async claimReportGeneration(token: string, staleBefore: number) {
+  async claimReportGeneration(token: string, leaseMs: number) {
     const record = await this.get(token);
-    if (!record || record.paidAt === null) return false;
-    const { canClaimReportGeneration, effectiveClaimStaleBefore } = await import("@/lib/server/analysisClaim");
-    if (!canClaimReportGeneration(record, staleBefore)) return false;
-    const effectiveStale = effectiveClaimStaleBefore(record, staleBefore);
+    if (!record || record.paidAt === null) return null;
+    const { canClaimReportGeneration, LEGACY_GENERATING_STALE_MS } = await import("@/lib/server/analysisClaim");
+    const now = Date.now();
+    if (!canClaimReportGeneration(record, now)) return null;
+    const leaseToken = randomUUID();
+    // 한 번의 조건부 UPDATE로 잡는다. 동시에 들어온 다른 요청은 0행이라 실패한다.
+    const claimable =
+      `(status.neq.generating,` +
+      `report_lease_until.lte."${toIso(now)}",` +
+      `and(report_lease_until.is.null,updated_at.lt."${toIso(now - LEGACY_GENERATING_STALE_MS)}"))`;
     const filters = [
       `token=eq.${encodeURIComponent(token)}`,
       "paid_at=not.is.null",
-      `or=${encodeURIComponent(`(status.neq.generating,updated_at.lt."${toIso(effectiveStale)}")`)}`,
+      `or=${encodeURIComponent(claimable)}`,
       "select=token",
     ].join("&");
     const response = await this.request(`${TABLE}?${filters}`, {
       method: "PATCH",
       body: JSON.stringify({
         status: "generating",
-        updated_at: toIso(Date.now()),
+        updated_at: toIso(now),
         report_error: null,
-        report_alert_sent_at: null,
+        report_lease_until: toIso(now + leaseMs),
+        report_lease_token: leaseToken,
       }),
       prefer: "return=representation",
     });
     const rows = (await response.json()) as { token: string }[];
+    return rows.length > 0 ? leaseToken : null;
+  }
+
+  async saveReportGeneration(token: string, leaseToken: string, patch: Patch) {
+    const row = patchToRow(patch);
+    // 잠금을 푼다: 만료 시각을 과거로 돌리고 소유 토큰을 비운다.
+    row.report_lease_until = toIso(Date.now() - 1_000);
+    row.report_lease_token = null;
+    const filters = [
+      `token=eq.${encodeURIComponent(token)}`,
+      `report_lease_token=eq.${encodeURIComponent(leaseToken)}`,
+      "select=token",
+    ].join("&");
+    const response = await this.request(`${TABLE}?${filters}`, {
+      method: "PATCH",
+      body: JSON.stringify(row),
+      prefer: "return=representation",
+    });
+    const rows = (await response.json()) as { token: string }[];
     return rows.length > 0;
+  }
+
+  async listStalledReportTokens(staleMs: number, limit: number) {
+    const now = Date.now();
+    const filters = [
+      "status=eq.generating",
+      "paid_at=not.is.null",
+      `updated_at=lt.${encodeURIComponent(toIso(now - staleMs))}`,
+      `or=${encodeURIComponent(`(report_lease_until.is.null,report_lease_until.lte."${toIso(now)}")`)}`,
+      "select=token",
+      "order=updated_at.asc",
+      `limit=${Math.max(1, Math.min(limit, 50))}`,
+    ].join("&");
+    const response = await this.request(`${TABLE}?${filters}`, { method: "GET" });
+    const rows = (await response.json()) as { token: string }[];
+    return rows.map((r) => r.token);
   }
 
   async createOrder(order: OrderRecord) {

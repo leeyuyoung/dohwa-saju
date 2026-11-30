@@ -10,7 +10,11 @@ export {
   sanitizeSajuForPrompt,
 } from "./pipeline";
 export { resolveSajuReportModel } from "./openaiChapter";
-export { accumulateEvidenceCounts, fillChapterTemplate } from "./fillTemplate";
+export {
+  accumulateEvidenceCounts,
+  adaptSubsectionsForRelationship,
+  fillChapterTemplate,
+} from "./fillTemplate";
 export {
   buildTrackedEvidenceKeywords,
   countEvidenceOveruse,

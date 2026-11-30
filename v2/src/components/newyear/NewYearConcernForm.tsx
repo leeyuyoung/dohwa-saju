@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/constants/service";
 import {
   PREMIUM_RELATIONSHIP_STATUSES,
   analysisInputSchema,
+  normalizePremiumRelationshipStatus,
   type AnalysisInput,
   type RelationshipStatus,
 } from "@/lib/validation/analysisInput";
@@ -37,8 +38,11 @@ export function NewYearConcernForm({ theme = "hanji" }: { theme?: FateNaviThemeI
       router.replace(`${basePath}/start`);
       return;
     }
-    if (PREMIUM_RELATIONSHIP_STATUSES.some((item) => item.value === pending.data.relationshipStatus)) {
-      setRelationshipStatus(pending.data.relationshipStatus);
+    {
+      const normalized = normalizePremiumRelationshipStatus(pending.data.relationshipStatus);
+      if (normalized && PREMIUM_RELATIONSHIP_STATUSES.some((item) => item.value === normalized)) {
+        setRelationshipStatus(normalized);
+      }
     }
     if (typeof pending.data.job === "string") setJob(pending.data.job);
     if (typeof pending.data.concern === "string") setConcern(pending.data.concern);
@@ -121,7 +125,7 @@ export function NewYearConcernForm({ theme = "hanji" }: { theme?: FateNaviThemeI
         {isPremium ? (
           <section className="flex flex-col gap-2.5">
             <p className="ny-form-label">연애/결혼</p>
-            <div className="grid grid-cols-4 gap-2" role="group" aria-label="연애/결혼">
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label="연애/결혼">
               {PREMIUM_RELATIONSHIP_STATUSES.map((option) => {
                 const selected = relationshipStatus === option.value;
                 return (

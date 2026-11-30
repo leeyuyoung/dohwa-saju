@@ -6,7 +6,8 @@ import {
   findMissingTimeseriesCitations,
   type EvidenceMap,
 } from "./evidenceAssign";
-import { fillChapterTemplate } from "./fillTemplate";
+import { autoFixChapterBody } from "./autoFix";
+import { adaptSubsectionsForRelationship, fillChapterTemplate } from "./fillTemplate";
 import {
   loadChapterTemplate,
   loadChaptersMeta,
@@ -82,9 +83,15 @@ function validateChapterBody(
   evidenceKeywords: string[],
   saju: unknown,
   evidenceMap: EvidenceMap,
+  relationshipStatus?: string,
 ): ChapterValidationResult {
   const rules: string[] = [];
-  const headers = validateSubsections(body, meta.subsections, meta.chapter);
+  const subsections = adaptSubsectionsForRelationship(
+    meta.chapter,
+    meta.subsections,
+    relationshipStatus,
+  );
+  const headers = validateSubsections(body, subsections, meta.chapter);
   if (!headers.ok) {
     return { ok: false, reason: headers.reason, rules: ["headers"], fatal: true };
   }
@@ -480,6 +487,7 @@ async function salvageChapterBody(
     model: string;
   }) => Promise<{ text: string; usage: TokenUsage }>,
   model: string,
+  relationshipStatus?: string,
 ): Promise<{ body: string; check: ChapterValidationResult; usage: TokenUsage } | null> {
   if (!onlySalvageableRules(check) && !(check.foreignChars?.length || check.banned?.length)) {
     return null;
@@ -505,7 +513,14 @@ async function salvageChapterBody(
     }
   }
 
-  const recheck = validateChapterBody(next, meta, evidenceKeywords, saju, evidenceMap);
+  const recheck = validateChapterBody(
+    next,
+    meta,
+    evidenceKeywords,
+    saju,
+    evidenceMap,
+    relationshipStatus,
+  );
   return { body: next, check: recheck, usage };
 }
 
@@ -649,14 +664,20 @@ type GenCtx = {
   chaptersDir: string;
   maxAttempts: number;
   serverlessSafe: boolean;
+  /** 이 시각(ms epoch) 안에 끝내야 한다. 시도별 OpenAI 타임아웃을 남은 시간으로 줄이고, 시간이 모자라면 재시도하지 않는다. */
+  deadlineAt?: number;
   baseModel: string;
   fetchChapter: (args: {
     system: string;
     user: string;
     model: string;
+    timeoutMs?: number;
   }) => Promise<{ text: string; usage: TokenUsage }>;
   progress: ProgressChapter[];
 };
+
+/** 남은 시간이 이보다 적으면 재시도 attempt를 시작하지 않는다(장 하나가 보통 60~120초). */
+const MIN_RETRY_WINDOW_MS = 100_000;
 
 function pickBestCandidate(candidates: AttemptCandidate[]): AttemptCandidate | null {
   if (candidates.length === 0) return null;
@@ -718,6 +739,21 @@ async function generateOneChapter(
   while (attempt < ctx.maxAttempts && !success) {
     attempt += 1;
     const started = Date.now();
+    if (attempt > 1 && ctx.deadlineAt !== undefined && ctx.deadlineAt - started < MIN_RETRY_WINDOW_MS) {
+      // 시간 예산 부족: 새 시도를 시작하면 함수 제한에 걸려 저장도 못 한다. 가진 후보로 마무리하거나 다음 호출로 넘긴다.
+      const best = pickBestCandidate(candidates);
+      if (best && !checkHasFatal(best.check)) {
+        console.log(
+          `[adopt] 제${meta.chapter}장 시간 예산 부족(${Math.max(0, ctx.deadlineAt - started)}ms) → 최소 위반본 채택 attempt=${best.attempt}`,
+        );
+        if (logs.length > 0) logs[logs.length - 1]!.adoptedDespiteViolations = true;
+        saveOk(best.body, best.ledger, "adopted");
+        success = true;
+        break;
+      }
+      if (prog) prog.status = "failed";
+      throw new Error(`시간 예산 소진: 제${meta.chapter}장 재시도 불가 (남은 ${Math.max(0, ctx.deadlineAt - started)}ms)`);
+    }
     try {
       let prompt = userPrompt;
       if (attempt > 1) {
@@ -731,15 +767,19 @@ async function generateOneChapter(
         system: ctx.system,
         user: prompt,
         model: useModel,
+        timeoutMs: ctx.deadlineAt === undefined ? undefined : Math.max(20_000, ctx.deadlineAt - started),
       });
       const ms = Date.now() - started;
       const parsed = parseChapterResponse(text, meta.chapter);
+      // 괄호 밖 간지 한자·면책 문장처럼 코드로 고칠 수 있는 위반은 재시도 전에 바로 교정한다.
+      parsed.body = autoFixChapterBody(parsed.body, meta.chapter);
       let check = validateChapterBody(
         parsed.body,
         meta,
         ctx.evidenceKeywords,
         ctx.saju,
         ctx.evidenceMap,
+        ctx.user.relationshipStatus,
       );
       let finalUsage = usage;
       let finalMs = ms;
@@ -754,6 +794,7 @@ async function generateOneChapter(
           ctx.evidenceMap,
           ctx.fetchChapter,
           useModel,
+          ctx.user.relationshipStatus,
         );
         if (salvaged) {
           parsed.body = salvaged.body;
@@ -840,6 +881,7 @@ async function generateOneChapter(
           ctx.evidenceKeywords,
           ctx.saju,
           ctx.evidenceMap,
+          ctx.user.relationshipStatus,
         );
         let escUsage = esc.usage;
         const escMs = Date.now() - escStarted;
@@ -861,6 +903,7 @@ async function generateOneChapter(
             ctx.evidenceKeywords,
             ctx.saju,
             ctx.evidenceMap,
+            ctx.user.relationshipStatus,
           );
         }
         logs.push({
@@ -984,6 +1027,7 @@ export async function generateSajuReport(options: PipelineOptions): Promise<Pipe
     chaptersDir,
     maxAttempts,
     serverlessSafe,
+    deadlineAt: options.deadlineAt,
     baseModel: model,
     fetchChapter,
     progress,

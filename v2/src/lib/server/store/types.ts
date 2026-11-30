@@ -56,6 +56,10 @@ export type AnalysisRecord = {
   reportRetryCount: number;
   /** 자동 재시도 소진 후 운영자 알림 메일 발송 시각. 없으면 null. */
   reportAlertSentAt: number | null;
+  /** 리포트 생성 잠금 만료 시각. 이 시각 전이면 다른 요청이 생성을 시작할 수 없다. */
+  reportLeaseUntil: number | null;
+  /** 잠금을 잡은 실행의 소유 토큰. 저장은 이 토큰이 일치할 때만 반영한다. */
+  reportLeaseToken: string | null;
 };
 
 export type OrderStatus = "pending" | "paid" | "canceled";
@@ -92,10 +96,21 @@ export interface AnalysisStore {
   get(token: string): Promise<AnalysisRecord | null>;
   update(token: string, patch: Partial<Omit<AnalysisRecord, "token" | "createdAt">>): Promise<void>;
   /**
-   * 결제됐고 리포트가 없는 기록을 'generating'으로 바꾼다. 다른 요청이 이미 생성 중이면 false.
-   * staleBefore 이전부터 generating인 기록은 생성이 중단된 것으로 보고 다시 가져온다.
+   * 결제됐고 리포트가 덜 만들어진 기록의 생성 잠금(lease)을 잡는다.
+   * 잠금이 아직 유효하면(다른 요청이 생성 중이면) null, 잡으면 소유 토큰을 돌려준다.
    */
-  claimReportGeneration(token: string, staleBefore: number): Promise<boolean>;
+  claimReportGeneration(token: string, leaseMs: number): Promise<string | null>;
+  /**
+   * 잠금 소유자일 때만 결과를 저장하고 잠금을 푼다. 잠금을 잃었으면 저장하지 않고 false.
+   * (늦게 끝난 중복 실행이 먼저 저장된 장을 덮어쓰지 못하게 한다.)
+   */
+  saveReportGeneration(
+    token: string,
+    leaseToken: string,
+    patch: Partial<Omit<AnalysisRecord, "token" | "createdAt">>,
+  ): Promise<boolean>;
+  /** 결제됐고 덜 만들어졌는데 staleMs 넘게 갱신이 없고 잠금도 풀린 건. 워치독용. */
+  listStalledReportTokens(staleMs: number, limit: number): Promise<string[]>;
   createOrder(order: OrderRecord): Promise<void>;
   getOrder(orderId: string): Promise<OrderRecord | null>;
   updateOrder(orderId: string, patch: OrderPatch): Promise<void>;

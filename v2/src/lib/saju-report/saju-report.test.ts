@@ -7,7 +7,11 @@ import {
   formatEvidenceAssignment,
   loadEvidenceMap,
 } from "./evidenceAssign";
-import { accumulateEvidenceCounts, fillChapterTemplate } from "./fillTemplate";
+import {
+  accumulateEvidenceCounts,
+  adaptSubsectionsForRelationship,
+  fillChapterTemplate,
+} from "./fillTemplate";
 import {
   loadChaptersMeta,
   loadChapterTemplate,
@@ -334,6 +338,63 @@ describe("prompts load + fill", () => {
       ]),
     ).toEqual({ 화개: 1, "용신 목": 1 });
   });
+
+  it("13장 4번 소제목·상태별 서술 전제", () => {
+    const base = [
+      "2027년 재물운과 금전 흐름",
+      "2027년 직업운과 사업운",
+      "2027년 이직·취업·승진운",
+      "2027년 연애운과 새로운 인연",
+      "2027년 결혼운과 배우자운",
+    ];
+    expect(adaptSubsectionsForRelationship(13, base, "coupled")[3]).toBe(
+      "2027년 연애운과 현재 인연",
+    );
+    expect(adaptSubsectionsForRelationship(13, base, "married")[3]).toBe(
+      "2027년 연애운과 부부 관계",
+    );
+    expect(adaptSubsectionsForRelationship(13, base, "solo")[3]).toBe(
+      "2027년 연애운과 새로운 인연",
+    );
+
+    const template = loadChapterTemplate(promptsDir);
+    const meta = loadChaptersMeta(promptsDir).find((c) => c.chapter === 13)!;
+    const filledCoupled = fillChapterTemplate(template, {
+      meta,
+      sajuJson: "{}",
+      saju: FIXTURE_SAJU,
+      evidenceMap: loadEvidenceMap(promptsDir),
+      user: {
+        gender: "여",
+        birth: "1990-05-15",
+        age: "35",
+        relationshipStatus: "coupled",
+        relationshipLabel: "연애",
+      },
+      ledger: [],
+    });
+    expect(filledCoupled).toContain("4. 2027년 연애운과 현재 인연");
+    expect(filledCoupled).toContain("전제: 지금 연애 중이다");
+    expect(filledCoupled).not.toMatch(/4\. 2027년 연애운과 새로운 인연/);
+
+    const filledSolo = fillChapterTemplate(template, {
+      meta,
+      sajuJson: "{}",
+      saju: FIXTURE_SAJU,
+      evidenceMap: loadEvidenceMap(promptsDir),
+      user: {
+        gender: "여",
+        birth: "1990-05-15",
+        age: "35",
+        relationshipStatus: "solo",
+        relationshipLabel: "솔로",
+      },
+      ledger: [],
+    });
+    expect(filledSolo).toContain("4. 2027년 연애운과 새로운 인연");
+    expect(filledSolo).toContain("전제: 지금은 솔로(혼자)이다");
+    expect(filledSolo).toContain("새로운 인연·만남의 시기");
+  });
 });
 
 describe("evidence lens", () => {
@@ -640,11 +701,8 @@ describe("generateSajuReport (mock fetch)", () => {
       fetchChapter: async () => {
         attemptsAdopt += 1;
         const meta = byChapter.get(2)!;
-        // 모두 면책 위반이지만 시도3은 위반 1개만
-        const extra =
-          attemptsAdopt < 3
-            ? "참고용 전문가 상담 year-hour"
-            : "참고용만";
+        // 모두 괄호 밖 오행 한자 위반(코드로 못 고침)이지만 시도3은 위반 1개만. (면책·괄호 밖 간지 한자는 코드가 먼저 고친다)
+        const extra = attemptsAdopt < 3 ? "木火土金水" : "木";
         return {
           text: `${fakeBody(meta)}\n${extra}
 
@@ -658,7 +716,7 @@ describe("generateSajuReport (mock fetch)", () => {
     });
     expect(attemptsAdopt).toBe(3);
     expect(adoptResult.logs.some((l) => l.adoptedDespiteViolations)).toBe(true);
-    expect(fs.readFileSync(path.join(tmp4, "chapters", "2.md"), "utf8")).toContain("참고용만");
+    expect(fs.readFileSync(path.join(tmp4, "chapters", "2.md"), "utf8")).toContain("木");
 
     // --parallel: 1·2장 동시 그룹, progress.json 기록
     const tmpP = fs.mkdtempSync(path.join(os.tmpdir(), "saju-report-par-"));

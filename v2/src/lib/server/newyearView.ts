@@ -201,6 +201,8 @@ function sampleRecord(paidAt: number | null): AnalysisRecord {
     reportError: null,
     reportRetryCount: 0,
     reportAlertSentAt: null,
+    reportLeaseUntil: null,
+    reportLeaseToken: null,
   };
 }
 

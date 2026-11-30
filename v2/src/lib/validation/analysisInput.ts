@@ -13,26 +13,42 @@ export const RELATIONSHIP_STATUSES = [
   { value: "breakup", label: "다시 만나고 싶은 사람이 있어요" },
 ] as const;
 
-/** 운명내비 고민 입력용. 단순 선택. */
+/** 운명내비 고민 입력용. 솔로 / 연애 / 기혼. */
 export const PREMIUM_RELATIONSHIP_STATUSES = [
   { value: "solo", label: "솔로" },
   { value: "coupled", label: "연애" },
-  { value: "unmarried", label: "미혼" },
   { value: "married", label: "기혼" },
+] as const;
+
+/** 예전 미혼 선택. UI에는 없고, 저장·읽기만 솔로와 동일 취급. */
+const LEGACY_PREMIUM_RELATIONSHIP_STATUSES = [
+  { value: "unmarried", label: "솔로" },
 ] as const;
 
 export type RelationshipStatus =
   | (typeof RELATIONSHIP_STATUSES)[number]["value"]
-  | (typeof PREMIUM_RELATIONSHIP_STATUSES)[number]["value"];
+  | (typeof PREMIUM_RELATIONSHIP_STATUSES)[number]["value"]
+  | (typeof LEGACY_PREMIUM_RELATIONSHIP_STATUSES)[number]["value"];
 
 const RELATIONSHIP_STATUS_VALUES = [
   ...RELATIONSHIP_STATUSES.map((status) => status.value),
   ...PREMIUM_RELATIONSHIP_STATUSES.map((status) => status.value),
+  ...LEGACY_PREMIUM_RELATIONSHIP_STATUSES.map((status) => status.value),
 ] as [RelationshipStatus, ...RelationshipStatus[]];
+
+/** 예전 unmarried → 화면·프롬프트에선 솔로. */
+export const normalizePremiumRelationshipStatus = (
+  status: RelationshipStatus | string | null | undefined,
+): RelationshipStatus | undefined => {
+  if (!status) return undefined;
+  if (status === "unmarried") return "solo";
+  return status as RelationshipStatus;
+};
 
 export const relationshipLabel = (status: RelationshipStatus) =>
   RELATIONSHIP_STATUSES.find((item) => item.value === status)?.label ??
   PREMIUM_RELATIONSHIP_STATUSES.find((item) => item.value === status)?.label ??
+  LEGACY_PREMIUM_RELATIONSHIP_STATUSES.find((item) => item.value === status)?.label ??
   status;
 
 /** 입력 화면이 다루는 값. select/input 특성상 숫자도 문자열로 보관한다. */

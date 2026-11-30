@@ -1,5 +1,7 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import { PRODUCT_DOHWA, type ProductId } from "@/lib/constants/newyear";
 import type { FunnelStep } from "@/lib/funnelSteps";
 import {
@@ -53,19 +55,53 @@ export class MemoryAnalysisStore implements AnalysisStore {
     this.records.set(token, { ...record, ...structuredClone(patch), updatedAt: Date.now() });
   }
 
-  async claimReportGeneration(token: string, staleBefore: number) {
+  async claimReportGeneration(token: string, leaseMs: number) {
     const record = this.records.get(token);
-    if (!record || record.paidAt === null) return false;
+    if (!record || record.paidAt === null) return null;
     const { canClaimReportGeneration } = await import("@/lib/server/analysisClaim");
-    if (!canClaimReportGeneration(record, staleBefore)) return false;
+    const now = Date.now();
+    if (!canClaimReportGeneration(record, now)) return null;
+    const leaseToken = randomUUID();
     this.records.set(token, {
       ...record,
       status: "generating",
       reportError: null,
-      reportAlertSentAt: null,
+      reportLeaseUntil: now + leaseMs,
+      reportLeaseToken: leaseToken,
+      updatedAt: now,
+    });
+    return leaseToken;
+  }
+
+  async saveReportGeneration(
+    token: string,
+    leaseToken: string,
+    patch: Partial<Omit<AnalysisRecord, "token" | "createdAt">>,
+  ) {
+    const record = this.records.get(token);
+    if (!record || record.reportLeaseToken !== leaseToken) return false;
+    this.records.set(token, {
+      ...record,
+      ...structuredClone(patch),
+      reportLeaseUntil: Date.now() - 1_000,
+      reportLeaseToken: null,
       updatedAt: Date.now(),
     });
     return true;
+  }
+
+  async listStalledReportTokens(staleMs: number, limit: number) {
+    const now = Date.now();
+    return [...this.records.values()]
+      .filter(
+        (r) =>
+          r.status === "generating" &&
+          r.paidAt !== null &&
+          r.updatedAt < now - staleMs &&
+          (r.reportLeaseUntil === null || r.reportLeaseUntil <= now),
+      )
+      .slice(0, limit)
+      .map((r) => r.token);
   }
 
 
