@@ -59,6 +59,11 @@ export type PipelineOptions = {
   seedLedger?: ChapterLedger[];
   /** 검증 실패 포함 최대 시도 횟수 (기본 3 = 재시도 최대 2회) */
   maxAttempts?: number;
+  /**
+   * Vercel 등 짧은 maxDuration 환경.
+   * salvage/escalate API를 건너뛰고 재시도 소진 시 최소 위반본을 바로 채택한다.
+   */
+  serverlessSafe?: boolean;
   /** 1–4 / 5–10 / 11–14 그룹 병렬 */
   parallel?: boolean;
   fetchChapter?: (args: {

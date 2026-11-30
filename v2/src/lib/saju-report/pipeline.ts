@@ -648,6 +648,7 @@ type GenCtx = {
   outDir: string;
   chaptersDir: string;
   maxAttempts: number;
+  serverlessSafe: boolean;
   baseModel: string;
   fetchChapter: (args: {
     system: string;
@@ -656,6 +657,16 @@ type GenCtx = {
   }) => Promise<{ text: string; usage: TokenUsage }>;
   progress: ProgressChapter[];
 };
+
+function pickBestCandidate(candidates: AttemptCandidate[]): AttemptCandidate | null {
+  if (candidates.length === 0) return null;
+  const nonFatal = candidates.filter((c) => !checkHasFatal(c.check));
+  const pool = nonFatal.length > 0 ? nonFatal : candidates;
+  return [...pool].sort(
+    (a, b) =>
+      countValidationViolations(a.check) - countValidationViolations(b.check) || b.attempt - a.attempt,
+  )[0]!;
+}
 
 async function generateOneChapter(
   meta: ChapterMeta,
@@ -733,7 +744,7 @@ async function generateOneChapter(
       let finalUsage = usage;
       let finalMs = ms;
 
-      if (!check.ok && attempt >= ctx.maxAttempts) {
+      if (!check.ok && attempt >= ctx.maxAttempts && !ctx.serverlessSafe) {
         const salvaged = await salvageChapterBody(
           parsed.body,
           check,
@@ -799,16 +810,11 @@ async function generateOneChapter(
           continue;
         }
 
-        // 재시도 소진: 치명 → gpt-5.4 1회 → 문장 재작성. 비치명 → 최소 위반본 채택
-        const nonFatal = candidates.filter((c) => !checkHasFatal(c.check));
-        if (nonFatal.length > 0) {
-          const best = [...nonFatal].sort(
-            (a, b) =>
-              countValidationViolations(a.check) - countValidationViolations(b.check) ||
-              b.attempt - a.attempt,
-          )[0]!;
+        // 재시도 소진: 최소 위반본 채택. 서버리스는 escalate/추가 API 없이 바로 채택해 타임아웃을 피한다.
+        const best = pickBestCandidate(candidates);
+        if (best && (!checkHasFatal(best.check) || ctx.serverlessSafe)) {
           console.log(
-            `[adopt] 제${meta.chapter}장 최소 위반본 채택 (attempt=${best.attempt}, count=${countValidationViolations(best.check)}, rules=${(best.check.rules ?? []).join(",") || "none"})`,
+            `[adopt] 제${meta.chapter}장 최소 위반본 채택 (attempt=${best.attempt}, count=${countValidationViolations(best.check)}, rules=${(best.check.rules ?? []).join(",") || "none"}${ctx.serverlessSafe ? ", serverless" : ""})`,
           );
           logs[logs.length - 1]!.adoptedDespiteViolations = true;
           saveOk(best.body, best.ledger, "adopted");
@@ -816,7 +822,7 @@ async function generateOneChapter(
           continue;
         }
 
-        // 치명만 있음 → escalate
+        // 치명만 있음 → escalate (서버리스에서는 위 adopt로 이미 처리)
         console.log(`[escalate] 제${meta.chapter}장 치명 위반 → ${ESCALATE_MODEL} 재생성`);
         useModel = ESCALATE_MODEL;
         const escStarted = Date.now();
@@ -928,6 +934,7 @@ export async function generateSajuReport(options: PipelineOptions): Promise<Pipe
   const hasConcern = Boolean(options.user.concern?.trim());
   const chapters = selectChapters(allMeta, options.chapters, hasConcern);
   const maxAttempts = options.maxAttempts ?? 3;
+  const serverlessSafe = Boolean(options.serverlessSafe);
 
   const outDir = path.resolve(options.outDir);
   const chaptersDir = path.join(outDir, "chapters");
@@ -935,7 +942,9 @@ export async function generateSajuReport(options: PipelineOptions): Promise<Pipe
 
   const evidenceKeywords = buildTrackedEvidenceKeywords(options.saju);
   const model = resolveSajuReportModel(options.model);
-  console.log(`[config] model=${model}${options.parallel ? " parallel=1-4|5-10|11-14" : ""}`);
+  console.log(
+    `[config] model=${model}${options.parallel ? " parallel=1-4|5-10|11-14" : ""}${serverlessSafe ? " serverlessSafe=1" : ""}`,
+  );
   const fetchChapter = options.fetchChapter ?? ((args) => fetchChapterFromOpenAI({ ...args, model: args.model }));
 
   const sharedLedger: ChapterLedger[] = [...(options.seedLedger ?? [])];
@@ -974,6 +983,7 @@ export async function generateSajuReport(options: PipelineOptions): Promise<Pipe
     outDir,
     chaptersDir,
     maxAttempts,
+    serverlessSafe,
     baseModel: model,
     fetchChapter,
     progress,

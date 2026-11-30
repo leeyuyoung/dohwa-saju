@@ -42,17 +42,17 @@ function queueNextSajuBatch(token: string): void {
         console.error("[analysis] APP_URL missing; cannot queue next saju batch via HTTP");
         return;
       }
-      const response = await fetch(`${base}/api/analysis/${token}`, {
+      // 응답(장 생성)을 기다리지 않는다. 새 호출이 자체 300s 예산을 쓰게 바로 던진다.
+      void fetch(`${base}/api/analysis/${token}`, {
         method: "POST",
         headers: {
           Origin: base,
           "Content-Type": "application/json",
         },
         cache: "no-store",
+      }).catch((error) => {
+        console.error(`[analysis] ${token.slice(0, 6)}… queue next batch failed: ${String(error).slice(0, 200)}`);
       });
-      if (!response.ok) {
-        console.error(`[analysis] ${token.slice(0, 6)}… queue next batch HTTP ${response.status}`);
-      }
     } catch (error) {
       console.error(`[analysis] ${token.slice(0, 6)}… queue next batch failed: ${String(error).slice(0, 200)}`);
     }
@@ -160,10 +160,13 @@ export async function revokeAnalysisPaid(token: string): Promise<void> {
 }
 
 /**
- * 결제된 분석의 리포트 생성을 백그라운드로 시작한다. 이미 완성됐거나 다른 요청이 생성 중이면 아무것도 하지 않는다.
- * after()를 쓰므로 요청을 처리하는 중에만 호출한다.
+ * 결제된 분석의 리포트 생성을 시작한다. 이미 완성됐거나 다른 요청이 생성 중이면 아무것도 하지 않는다.
+ * @param wait true면 이번 배치를 요청 안에서 끝까지 돌린다(POST 재시도). false면 after()로 백그라운드(결제 웹훅).
  */
-export async function startReportGeneration(token: string): Promise<void> {
+export async function startReportGeneration(
+  token: string,
+  options: { wait?: boolean } = {},
+): Promise<void> {
   const store = getAnalysisStore();
   const record = await store.get(token);
   if (!record || record.paidAt === null || storedReport(record)) return;
@@ -179,7 +182,9 @@ export async function startReportGeneration(token: string): Promise<void> {
   }
 
   const claimed = await store.claimReportGeneration(token, Date.now() - STALE_GENERATION_MS);
-  if (claimed) after(() => runReportGeneration(token));
+  if (!claimed) return;
+  if (options.wait) await runReportGeneration(token);
+  else after(() => runReportGeneration(token));
 }
 
 /** 리포트를 한 번(또는 한 배치) 생성해 저장하고 메일을 보낸다. 실패해도 예외를 밖으로 던지지 않고 상태만 바꾼다. */
@@ -243,48 +248,3 @@ async function runReportGeneration(token: string): Promise<void> {
   }
 }
 
-/** claim 없이 종합사주 다음 배치만 이어서 생성. */
-async function continueSajuChaptersGeneration(token: string): Promise<void> {
-  const store = getAnalysisStore();
-  try {
-    const record = await store.get(token);
-    if (!record?.paidAt) return;
-    if (storedReport(record)) return;
-    if (productOf(record) !== "newyear2027") return;
-
-    await store.update(token, { status: "generating", updatedAt: Date.now(), reportError: null });
-    const previous = isAiSajuChaptersReport(record.report) ? record.report : null;
-    const batch = await generateNextSajuChaptersBatch({
-      profile: record.profile,
-      concern: record.concern,
-      previous,
-      token,
-    });
-    await store.update(token, {
-      status: batch.complete ? "ready" : "generating",
-      report: batch.report,
-      reportVersion: SAJU_CHAPTERS_REPORT_VERSION,
-      reportError: null,
-      reportAlertSentAt: null,
-    });
-    console.log(
-      `[analysis] ${token.slice(0, 6)}… saju chapters continue +[${batch.generated.join(",")}] complete=${batch.complete}`,
-    );
-    if (batch.complete) {
-      const latest = await store.get(token);
-      if (latest?.paidAt) await sendReportEmail(latest);
-    } else {
-      queueNextSajuBatch(token);
-    }
-  } catch (error) {
-    const detail = String(error).slice(0, 400);
-    console.error(`[analysis] ${token.slice(0, 6)}… saju continue failed: ${detail}`);
-    try {
-      await store.update(token, { status: "failed", reportError: detail });
-      const failed = await store.get(token);
-      if (failed?.paidAt) await sendReportFailureAlert(failed);
-    } catch (storeError) {
-      console.error(`[analysis] could not mark failed / alert: ${String(storeError)}`);
-    }
-  }
-}

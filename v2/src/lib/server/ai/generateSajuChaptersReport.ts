@@ -128,7 +128,9 @@ export async function generateNextSajuChaptersBatch(args: {
     promptsDir: resolvePromptsDir(),
     outDir,
     parallel: false,
-    maxAttempts: 3,
+    // 장당 ~80초. 시도 2회로 묶고 salvage/escalate 추가 호출을 막아 300s 안에 저장한다.
+    maxAttempts: 2,
+    serverlessSafe: true,
     seedLedger: args.previous?.ledger,
   });
 

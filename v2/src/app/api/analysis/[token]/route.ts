@@ -34,6 +34,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/analysis/[t
   const { token } = await ctx.params;
   const record = TOKEN_PATTERN.test(token) ? await getAnalysisStore().get(token) : null;
   if (!record || record.paidAt === null) return fail(404, "리포트를 찾지 못했습니다.");
-  await startReportGeneration(token);
+  // wait: 한 장을 이 요청 예산 안에서 저장한 뒤 다음 장을 새 요청으로 넘긴다.
+  await startReportGeneration(token, { wait: true });
   return Response.json({ ok: true }, { status: 202, headers: NO_STORE });
 }
