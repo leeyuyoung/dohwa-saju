@@ -37,10 +37,10 @@ export function PaymentReturn({ token, orderId }: { token: string; orderId: stri
               trackKarrotPurchase();
               trackMetaPurchase(DETAILED_REPORT_PRICE, orderId);
             }
-            // FateNavi 직결제: 결제 확인 후 분석 로딩 → 유료 리포트
+            // FateNavi 직결제: 결제 확인 후 리포트 대기(AfterPay) 화면
             router.replace(
               data.product === "newyear2027"
-                ? `/FateNavi/analyzing?token=${encodeURIComponent(token)}&afterPay=1`
+                ? `/FateNavi/report/${token}`
                 : `/report/${token}`,
             );
             return;
@@ -70,11 +70,7 @@ export function PaymentReturn({ token, orderId }: { token: string; orderId: stri
         </div>
         <div className="flex w-full max-w-xs flex-col gap-3">
           <ButtonLink
-            href={
-              newyear
-                ? `/FateNavi/analyzing?token=${encodeURIComponent(token)}&afterPay=1`
-                : `/report/${token}`
-            }
+            href={newyear ? `/FateNavi/report/${token}` : `/report/${token}`}
           >
             리포트 확인하기
           </ButtonLink>

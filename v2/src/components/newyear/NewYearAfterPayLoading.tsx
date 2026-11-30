@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { StickyFormCta } from "@/components/newyear/StickyFormCta";
 
@@ -126,11 +127,15 @@ function StepIcon({ status, pendingIcon }: { status: StepStatus; pendingIcon?: "
 export function NewYearAfterPayLoading({
   token,
   demoReady = false,
+  revealOnReady = false,
 }: {
   token: string;
   /** 로컬 미리보기: API 폴링 없이 순차 애니메이션 후 ready */
   demoReady?: boolean;
+  /** 이미 리포트 URL에 있을 때: 준비되면 새로고침해서 본문을 연다 */
+  revealOnReady?: boolean;
 }) {
+  const router = useRouter();
   const [phase, setPhase] = useState<Phase>("generating");
   const [step1, setStep1] = useState<StepStatus>("pending");
   const [step2, setStep2] = useState<StepStatus>("pending");
@@ -141,6 +146,11 @@ export function NewYearAfterPayLoading({
   const triggeredOnce = useRef(false);
   const reportReadyRef = useRef(false);
   const isReady = phase === "ready";
+
+  useEffect(() => {
+    if (!revealOnReady || !isReady) return;
+    router.refresh();
+  }, [revealOnReady, isReady, router]);
 
   // 진입: step1 짧은 딜레이 후 체크 → step2 active(스피너). 이미 ready면 step2도 바로 done.
   useEffect(() => {
@@ -291,7 +301,7 @@ export function NewYearAfterPayLoading({
         </aside>
       </motion.div>
 
-      {isReady ? (
+      {isReady && !revealOnReady ? (
         <StickyFormCta>
           <a href={reportHref} className="ny-cta">
             리포트 보러 가기
