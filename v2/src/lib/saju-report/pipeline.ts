@@ -39,6 +39,7 @@ import {
   validateSubsections,
   type ChapterValidationResult,
 } from "./parseResponse";
+import { injectChapter1YongsinDefinitions } from "./chapter1";
 import { findChapter14SeunLeaks, injectChapter14Preamble } from "./chapter14";
 import { buildDaewoonTableRows, formatDaewoonTableMarkdown } from "./daewoonTable";
 import { findGanjiHanjaMismatches, stripGanjiHanjaConjugationErrors } from "./hanja";
@@ -527,6 +528,7 @@ async function salvageChapterBody(
 function finalizeChapterBody(chapter: number, body: string): string {
   // 일상어 오삽입은 한자만 제거하고, 매핑 불일치는 검증에서 재생성한다.
   const stripped = stripGanjiHanjaConjugationErrors(body);
+  if (chapter === 1) return injectChapter1YongsinDefinitions(stripped);
   if (chapter === 14) return injectChapter14Preamble(stripped);
   return stripped;
 }

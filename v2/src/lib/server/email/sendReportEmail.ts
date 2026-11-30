@@ -7,9 +7,9 @@ import { buildReportEmail } from "./reportEmail";
 
 const RESEND_API = "https://api.resend.com/emails";
 const REQUEST_TIMEOUT_MS = 10_000;
-const NEWYEAR_FROM_NAME = "운명내비";
+const NEWYEAR_FROM_NAME = "정통 종합사주";
 
-/** 도화는 EMAIL_FROM 그대로. 운명내비는 같은 주소에 표시 이름만 바꾼다. */
+/** 도화는 EMAIL_FROM 그대로. FateNavi는 같은 주소에 표시 이름만 바꾼다. */
 function senderFor(product: ReturnType<typeof productOf>, configured: string): string {
   if (product !== PRODUCT_NEWYEAR) return configured;
   const bracket = configured.match(/<([^>]+)>/);

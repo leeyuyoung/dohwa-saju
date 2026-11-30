@@ -34,10 +34,8 @@ import {
   validateSubsections,
 } from "./parseResponse";
 import { evidenceMaxForKey } from "./evidenceAssign";
-import {
-  CHAPTER14_JIEQI_PREAMBLE,
-  injectChapter14Preamble,
-} from "./chapter14";
+import { injectChapter1YongsinDefinitions } from "./chapter1";
+import { CHAPTER14_JIEQI_PREAMBLE, injectChapter14Preamble } from "./chapter14";
 import { generateSajuReport, parseChaptersArg, REPORT_DISCLAIMER, sanitizeSajuForPrompt } from "./pipeline";
 import { resolvePromptsDir } from "./paths";
 import type { ChapterMeta } from "./types";
@@ -186,6 +184,29 @@ describe("parseChaptersArg", () => {
     expect(parseChaptersArg("1-4")).toEqual([1, 2, 3, 4]);
     expect(parseChaptersArg("1,3,5")).toEqual([1, 3, 5]);
     expect(parseChaptersArg("1-3,5")).toEqual([1, 2, 3, 5]);
+  });
+});
+
+describe("chapter1 yongsin definitions", () => {
+  it("1장 6번 본문 아래에 용신·희신·기신 뜻을 고정 삽입한다", () => {
+    const body = `## 제1장. 나의 타고난 사주
+
+### 5. 격국 분석
+격국 본문입니다.
+
+### 6. 용신·희신·기신 분석
+용신은 목입니다.
+
+### 7. 십성 분석
+십성 본문입니다.
+`;
+    const out = injectChapter1YongsinDefinitions(body);
+    expect(out).toContain("용신: 내 사주의 균형을 맞춰 주는 가장 필요한 기운");
+    expect(out).toContain("희신: 용신을 도와주는 반가운 기운");
+    expect(out).toContain("기신: 용신을 방해할 수 있어 지나치지 않게 다뤄야 하는 기운");
+    expect(out.indexOf("용신은 목입니다.")).toBeLessThan(out.indexOf("용신: 내 사주의 균형을"));
+    expect(out.indexOf("용신: 내 사주의 균형을")).toBeLessThan(out.indexOf("### 7."));
+    expect(injectChapter1YongsinDefinitions(out).split("용신: 내 사주의 균형을").length - 1).toBe(1);
   });
 });
 

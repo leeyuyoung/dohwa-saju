@@ -1,4 +1,9 @@
 export {
+  CHAPTER1_YONGSIN_DEFINITIONS,
+  injectChapter1YongsinDefinitions,
+  isYongsinDefinitionParagraph,
+} from "./chapter1";
+export {
   CHAPTER14_JIEQI_PREAMBLE,
   findChapter14SeunLeaks,
   injectChapter14Preamble,

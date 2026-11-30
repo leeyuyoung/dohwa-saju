@@ -97,7 +97,7 @@ function buildNewYearEmail({ name, reportUrl }: { name: string; reportUrl: strin
     <tr><td align="center" style="padding:32px 16px;">
       <table role="presentation" width="100%" style="max-width:480px;">
         <tr><td style="font-family:sans-serif;">
-          <p style="margin:0 0 8px;font-size:12px;color:#E0A526;">운명내비</p>
+          <p style="margin:0 0 8px;font-size:12px;color:#E0A526;">정통 종합사주</p>
           <p style="margin:0 0 16px;font-size:18px;line-height:1.6;">${safeName}님의 인생 설계서가 완성되었습니다.</p>
           <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#D9D4C7;">아래 링크에서 다시 열어볼 수 있습니다.</p>
           <a href="${safeUrl}" style="display:inline-block;padding:14px 18px;border-radius:8px;background:#E0A526;color:#000000;text-decoration:none;font-size:14px;font-weight:700;">설계서 열기</a>

@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { NewYearReportView, NewYearSajuChapterView } from "@/lib/server/newyearView";
+import {
+  CHAPTER1_YONGSIN_DEFINITIONS,
+  isYongsinDefinitionParagraph,
+} from "@/lib/saju-report/chapter1";
 type Subsection = { index: number; title: string; paragraphs: string[] };
 type ReportPart = { id: string; title: string; from: number; to: number };
 type GlossaryEntry = { term: string; summary: string };
@@ -140,6 +144,22 @@ function buildGlossaryEntries(glossary: string): GlossaryEntry[] {
     .map(([term, summary]) => ({ term, summary }))
     .sort((a, b) => b.term.length - a.term.length);
 }
+function YongsinDefinitionBox() {
+  return (
+    <aside className="ny-report-term-box" aria-label="용신·희신·기신 뜻">
+      <p className="ny-report-term-box-title">용신·희신·기신 뜻</p>
+      <ul className="ny-report-term-box-list">
+        {CHAPTER1_YONGSIN_DEFINITIONS.map((item) => (
+          <li key={item.term}>
+            <strong>{item.term}</strong>
+            <span>{item.meaning}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
 function ChapterBlock({ chapter }: { chapter: NewYearSajuChapterView }) {
   const { subsections } = parseChapterBody(chapter.body);
   const id = `chapter-${chapter.chapter}`;
@@ -156,25 +176,32 @@ function ChapterBlock({ chapter }: { chapter: NewYearSajuChapterView }) {
         </h2>
       </div>
       <div className="ny-report-chapter-body">
-        {subsections.map((sec) => (
-          <div key={`${chapter.chapter}-${sec.index}-${sec.title}`} className="ny-report-section">
-            <h3 className="ny-report-section-title">
-              {sec.index > 0 ? (
-                <>
-                  <span className="ny-report-section-num">{sec.index}</span>
-                  {sec.title}
-                </>
-              ) : (
-                sec.title
-              )}
-            </h3>
-            {sec.paragraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)} className="ny-report-p">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        ))}
+        {subsections.map((sec) => {
+          const paragraphs =
+            chapter.chapter === 1 && sec.index === 6
+              ? sec.paragraphs.filter((paragraph) => !isYongsinDefinitionParagraph(paragraph))
+              : sec.paragraphs;
+          return (
+            <div key={`${chapter.chapter}-${sec.index}-${sec.title}`} className="ny-report-section">
+              <h3 className="ny-report-section-title">
+                {sec.index > 0 ? (
+                  <>
+                    <span className="ny-report-section-num">{sec.index}</span>
+                    {sec.title}
+                  </>
+                ) : (
+                  sec.title
+                )}
+              </h3>
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph.slice(0, 32)} className="ny-report-p">
+                  {paragraph}
+                </p>
+              ))}
+              {chapter.chapter === 1 && sec.index === 6 ? <YongsinDefinitionBox /> : null}
+            </div>
+          );
+        })}
       </div>
     </section>
   );

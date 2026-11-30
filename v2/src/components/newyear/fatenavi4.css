@@ -3402,6 +3402,44 @@
   margin-top: 0.85rem;
 }
 
+.ny-premium .ny-report-term-box {
+  margin-top: 1rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgb(28 28 28 / 0.1);
+  border-radius: 0.85rem;
+  background: rgb(255 255 255 / 0.55);
+}
+
+.ny-premium .ny-report-term-box-title {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-report-term-box-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ny-premium .ny-report-term-box-list li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgb(28 28 28 / 0.78);
+}
+
+.ny-premium .ny-report-term-box-list strong {
+  color: #d4521c;
+  font-weight: 700;
+}
+
 .ny-premium .ny-report-foot {
   margin-top: 1rem;
   padding-top: 1.75rem;
