@@ -13,13 +13,18 @@ import {
 } from "./reportSchema.sajuChapters";
 import { sajuCalcFromProfile, userInfoFromRecord } from "./profileToSajuCalc";
 
-/** Vercel maxDuration(300s) 안에 끝나도록 한 번에 돌리는 장 묶음. */
+/**
+ * Vercel maxDuration(300s) 안에 끝나도록 한 번에 돌리는 장 묶음.
+ * gpt-5.4 기준 장당 ~80초라 2장씩만 묶는다. (3~4장은 타임아웃으로 진도 저장 전에 끊김)
+ */
 const BATCH_GROUPS: readonly (readonly number[])[] = [
-  [1, 2, 3, 4],
-  [5, 6, 7],
-  [8, 9, 10],
-  [11, 12, 13],
-  [14],
+  [1, 2],
+  [3, 4],
+  [5, 6],
+  [7, 8],
+  [9, 10],
+  [11, 12],
+  [13, 14],
   [15],
 ];
 
