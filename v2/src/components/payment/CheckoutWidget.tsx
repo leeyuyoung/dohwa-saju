@@ -183,13 +183,11 @@ export function CheckoutWidget({
         />
       </Field>
       <div className="flex flex-col gap-0 text-center font-gothic font-normal leading-snug tracking-[-0.02em]">
-        <p
-          className={`m-0 text-[clamp(9px,2.7vw,11px)] ${
-            tone === "ink" ? "text-[rgb(28_28_28/0.72)]" : "text-mist"
-          }`}
-        >
-          결제 확인 후 맞춤 리포트 작성이 시작되면 청약철회가 제한될 수 있습니다.
-        </p>
+        {tone === "ink" ? (
+          <p className="m-0 text-[clamp(9px,2.7vw,11px)] text-[rgb(28_28_28/0.72)]">
+            결제 확인 후 맞춤 리포트 작성이 시작되면 청약철회가 제한될 수 있습니다.
+          </p>
+        ) : null}
         <p
           className={`m-0 text-[clamp(7.5px,2.4vw,10px)] ${
             tone === "ink" ? "text-[rgb(28_28_28/0.45)]" : "text-mist-dim"
