@@ -5,8 +5,8 @@ import {
 } from "@/lib/server/ai/reportSchema.sajuChapters";
 import type { AnalysisRecord } from "@/lib/server/store/types";
 
-/** 부분 생성된 종합사주 장은 60초만 지나도 이어서 생성할 수 있게 한다. */
-const INCOMPLETE_STALE_MS = 60_000;
+/** 부분 생성된 종합사주 장은 금방 이어서 claim 할 수 있게 한다. (배치 저장 후 self-POST용) */
+export const INCOMPLETE_STALE_MS = 5_000;
 
 export function isIncompleteSajuChaptersRecord(record: AnalysisRecord): boolean {
   if (!isAiSajuChaptersReport(record.report)) return false;

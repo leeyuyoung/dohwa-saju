@@ -18,12 +18,46 @@ import {
 } from "./ai/reportSchema.sajuChapters";
 import { sendReportEmail } from "./email/sendReportEmail";
 import { sendReportFailureAlert } from "./email/sendReportFailureAlert";
+import { INCOMPLETE_STALE_MS } from "./analysisClaim";
 import { getAnalysisStore, type AnalysisRecord, type StoredAiReport } from "./store";
 
 /** 이 시간보다 오래 generating이면 생성이 중단된 것으로 보고 다시 시작할 수 있다. */
 const STALE_GENERATION_MS = 10 * 60 * 1000;
 /** 미결제 분석은 이 기간이 지나면 삭제한다. 개인정보 보관 최소화. */
 const UNPAID_ANALYSIS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * 같은 요청의 남은 maxDuration을 쓰지 않도록, 새 HTTP 호출로 다음 배치를 연다.
+ * (after(continue)는 Vercel에서 300초 예산을 공유해 타임아웃이 난다.)
+ */
+function queueNextSajuBatch(token: string): void {
+  after(async () => {
+    try {
+      const store = getAnalysisStore();
+      await store.update(token, {
+        updatedAt: Date.now() - INCOMPLETE_STALE_MS - 1_000,
+      });
+      const base = process.env.APP_URL?.replace(/\/+$/, "");
+      if (!base) {
+        console.error("[analysis] APP_URL missing; cannot queue next saju batch via HTTP");
+        return;
+      }
+      const response = await fetch(`${base}/api/analysis/${token}`, {
+        method: "POST",
+        headers: {
+          Origin: base,
+          "Content-Type": "application/json",
+        },
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        console.error(`[analysis] ${token.slice(0, 6)}… queue next batch HTTP ${response.status}`);
+      }
+    } catch (error) {
+      console.error(`[analysis] ${token.slice(0, 6)}… queue next batch failed: ${String(error).slice(0, 200)}`);
+    }
+  });
+}
 
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 const newToken = () => randomBytes(16).toString("base64url");
@@ -177,8 +211,7 @@ async function runReportGeneration(token: string): Promise<void> {
         const latest = await store.get(token);
         if (latest?.paidAt) await sendReportEmail(latest);
       } else {
-        // 같은 요청 사이클에서 다음 배치를 이어서 돌린다.
-        after(() => continueSajuChaptersGeneration(token));
+        queueNextSajuBatch(token);
       }
       return;
     }
@@ -241,7 +274,7 @@ async function continueSajuChaptersGeneration(token: string): Promise<void> {
       const latest = await store.get(token);
       if (latest?.paidAt) await sendReportEmail(latest);
     } else {
-      after(() => continueSajuChaptersGeneration(token));
+      queueNextSajuBatch(token);
     }
   } catch (error) {
     const detail = String(error).slice(0, 400);
