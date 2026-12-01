@@ -7,12 +7,15 @@ type CheckoutExitModalProps = {
   open: boolean;
   onContinue: () => void;
   onLeave: () => void;
+  /** 사라지는 할인액. 없으면 도화 상세리포트 기본 할인. */
+  savedAmount?: number;
 };
 
-const saved = DETAILED_REPORT_LIST_PRICE - DETAILED_REPORT_PRICE;
+const DEFAULT_SAVED = DETAILED_REPORT_LIST_PRICE - DETAILED_REPORT_PRICE;
 
-/** 결제 시트를 닫으려 할 때 띄우는 이탈 방지 팝업. */
-export function CheckoutExitModal({ open, onContinue, onLeave }: CheckoutExitModalProps) {
+/** 결제 이탈 방지 팝업. 도화 시트·FateNavi 결제 뒤로가기에서 같이 쓴다. */
+export function CheckoutExitModal({ open, onContinue, onLeave, savedAmount }: CheckoutExitModalProps) {
+  const saved = savedAmount ?? DEFAULT_SAVED;
   return (
     <AnimatePresence>
       {open && (

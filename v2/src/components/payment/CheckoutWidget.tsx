@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Field, INPUT_BASE, inputBorder } from "@/components/input/fields/Field";
+import { CheckoutDiscountProgress } from "@/components/payment/CheckoutDiscountProgress";
 import { MarketingConsentModal } from "@/components/payment/MarketingConsentModal";
 import { StickyFormCta } from "@/components/newyear/StickyFormCta";
 import { Button } from "@/components/ui/Button";
@@ -299,9 +300,12 @@ export function CheckoutWidget({
 
       {tone === "ink" ? (
         <StickyFormCta>
-          <button type="button" className="ny-cta w-full" onClick={pay} disabled={paying}>
-            {paying ? "결제창으로 이동 중…" : `${formatPrice(amount)} 결제하기`}
-          </button>
+          <div className="ny-checkout-sticky-stack">
+            <CheckoutDiscountProgress />
+            <button type="button" className="ny-cta w-full" onClick={pay} disabled={paying}>
+              {paying ? "결제창으로 이동 중…" : `${formatPrice(amount)} 결제하기`}
+            </button>
+          </div>
         </StickyFormCta>
       ) : (
         <Button onClick={pay} disabled={paying}>

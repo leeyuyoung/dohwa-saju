@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useDuoCompanion } from "@/components/newyear/DuoCompanionFields";
+import { CheckoutExitModal } from "@/components/payment/CheckoutExitModal";
 import { CheckoutWidget } from "@/components/payment/CheckoutWidget";
 import {
   NEWYEAR_LIST_PRICE,
@@ -43,15 +44,23 @@ function discountPercent(list: number, sale: number) {
 }
 
 export function PremiumCheckout({ token, backHref }: { token: string; backHref: string }) {
+  const router = useRouter();
   const [pack, setPack] = useState<NewyearCheckoutPack>("solo");
+  const [exitOpen, setExitOpen] = useState(false);
   const selected = useMemo(() => PACKS.find((item) => item.id === pack) ?? PACKS[0], [pack]);
   const companion = useDuoCompanion();
+  const savedAmount = selected.listPrice - selected.price;
 
   return (
     <div className="ny-premium-checkout">
       <section className="ny-premium-checkout-top">
         <header className="ny-premium-checkout-bar">
-          <Link href={backHref} className="ny-premium-checkout-back" aria-label="뒤로">
+          <button
+            type="button"
+            className="ny-premium-checkout-back"
+            aria-label="뒤로"
+            onClick={() => setExitOpen(true)}
+          >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden>
               <path
                 d="M15 5.5 8.5 12 15 18.5"
@@ -61,7 +70,7 @@ export function PremiumCheckout({ token, backHref }: { token: string; backHref: 
                 strokeLinejoin="round"
               />
             </svg>
-          </Link>
+          </button>
           <h1 className="ny-premium-checkout-bar-title">결제하기</h1>
           <span className="ny-premium-checkout-bar-spacer" aria-hidden />
         </header>
@@ -132,6 +141,16 @@ export function PremiumCheckout({ token, backHref }: { token: string; backHref: 
           getPartner={() => (pack === "duo" ? companion.payload() : null)}
         />
       </section>
+
+      <CheckoutExitModal
+        open={exitOpen}
+        savedAmount={savedAmount}
+        onContinue={() => setExitOpen(false)}
+        onLeave={() => {
+          setExitOpen(false);
+          router.push(backHref);
+        }}
+      />
     </div>
   );
 }
