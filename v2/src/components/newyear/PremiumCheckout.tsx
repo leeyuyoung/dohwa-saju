@@ -66,9 +66,13 @@ export function PremiumCheckout({ token, backHref }: { token: string; backHref: 
           <span className="ny-premium-checkout-bar-spacer" aria-hidden />
         </header>
 
-        <div className="ny-premium-checkout-hero" aria-hidden>
+        <div className="ny-premium-checkout-hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/fatenavi4/checkout-hero.jpg" alt="" />
+          <img src="/images/fatenavi4/checkout-hero.jpg" alt="" aria-hidden />
+          <div className="ny-premium-checkout-hero-brand">
+            <p className="ny-premium-checkout-hero-kicker">PREMIUM</p>
+            <p className="ny-premium-checkout-hero-title">정통 종합사주</p>
+          </div>
         </div>
       </section>
 

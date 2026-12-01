@@ -175,7 +175,7 @@ export function NewYearConcernForm({ theme = "hanji" }: { theme?: FateNaviThemeI
             className="ny-field ny-textarea"
           />
           <p className="ny-form-hint">
-            적어두면 풀이 정확도가 더 올라가요. 작성한 내용은 비공개로, 풀이에만 사용돼요.
+            상세히 적으면 적을수록 풀이 정확도가 더 올라가요. 작성한 내용은 비공개로, 풀이에만 사용돼요.
           </p>
         </section>
         {error ? <p className="ny-form-error">{error}</p> : null}

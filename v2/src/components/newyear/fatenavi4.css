@@ -416,7 +416,7 @@
   justify-content: center;
   gap: 0.75rem;
   margin: 0 0 0.2rem;
-  color: #d4521c;
+  color: #8a8a8a;
   font-family: var(--font-serif), serif;
   font-size: 0.95rem;
   font-weight: 700;
@@ -430,17 +430,17 @@
   flex: 1 1 auto;
   max-width: 5.5rem;
   height: 0.5px;
-  background: rgb(212 82 28 / 0.55);
+  background: rgb(138 138 138 / 0.4);
 }
 
 .ny-premium-hero-title {
   margin: 0 0 0.85rem;
-  color: #1c1c1c;
-  font-family: var(--font-serif), "Noto Serif KR", serif;
-  font-size: clamp(2rem, 9vw, 2.55rem);
+  color: #7a2430;
+  font-family: "Hogook", "호국체", var(--font-hogook), cursive;
+  font-size: clamp(1.85rem, 8.2vw, 2.35rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 
 .ny-premium-price {
@@ -1934,8 +1934,8 @@
 }
 
 .ny-premium .ny-afterpay-badge.is-done {
-  background: rgb(74 99 80 / 0.14);
-  color: #3f5f44;
+  background: rgb(46 140 78 / 0.14);
+  color: #2a8a4a;
 }
 
 .ny-premium .ny-afterpay-progress-title {
@@ -1997,7 +1997,16 @@
 }
 
 .ny-premium .ny-afterpay-step.is-done .ny-afterpay-step-icon {
-  color: rgb(28 28 28 / 0.55);
+  color: #2a8a4a;
+}
+
+.ny-premium .ny-afterpay-step.is-done .ny-afterpay-step-state {
+  color: #2a8a4a;
+  font-weight: 600;
+}
+
+.ny-premium .ny-afterpay-step.is-done .ny-afterpay-step-label {
+  color: rgb(28 28 28 / 0.72);
 }
 
 .ny-premium .ny-afterpay-step.is-active .ny-afterpay-step-icon {
@@ -2145,6 +2154,7 @@
 }
 
 .ny-premium-checkout-hero {
+  position: relative;
   width: 100%;
   margin: 0;
   overflow: hidden;
@@ -2158,6 +2168,42 @@
   height: 100%;
   object-fit: cover;
   object-position: top right;
+}
+
+/* 인트로와 같은 정통 종합사주 로고 — 히어로 왼쪽 빈 공간 */
+.ny-premium-checkout-hero-brand {
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  z-index: 1;
+  display: flex;
+  max-width: min(62%, 16rem);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ny-premium-checkout-hero-kicker {
+  margin: 0;
+  color: rgb(28 28 28 / 0.55);
+  font-family: var(--font-serif), serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+}
+
+.ny-premium-checkout-hero-title {
+  margin: 0;
+  color: #7a2430;
+  font-family: "Hogook", "호국체", var(--font-hogook), cursive;
+  font-size: clamp(1.4rem, 6.2vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  word-break: keep-all;
 }
 
 .ny-premium-checkout-section {
@@ -2264,7 +2310,7 @@
 .ny-premium-checkout-pack {
   display: flex;
   align-items: flex-start;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 0.75rem;
   width: 100%;
   padding: 1rem 0.95rem;
@@ -2285,6 +2331,7 @@
 
 .ny-premium-checkout-pack-copy {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 0.28rem;
   min-width: 0;
@@ -2336,7 +2383,9 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.12rem;
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  margin-left: auto;
+  text-align: right;
 }
 
 .ny-premium-checkout-pack-list {

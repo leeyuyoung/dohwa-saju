@@ -100,7 +100,7 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
       <NewYearShell theme={theme} showHeader={false} stickyCta={stickyCta}>
         {funnelBeacon}
         <div className="ny-premium-landing">
-          <section className="ny-premium-hero" aria-label="프리미엄 종합사주">
+          <section className="ny-premium-hero" aria-label="프리미엄 정통 종합사주">
             <span className="ny-premium-hero-corner ny-premium-hero-corner-tl" aria-hidden />
             <span className="ny-premium-hero-corner ny-premium-hero-corner-tr" aria-hidden />
             <span className="ny-premium-hero-corner ny-premium-hero-corner-bl" aria-hidden />
@@ -111,7 +111,7 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
               <p className="ny-premium-ribbon">태어나서부터 100세까지</p>
             </div>
             <p className="ny-premium-hero-kicker">PREMIUM</p>
-            <h1 className="ny-premium-hero-title">종합사주</h1>
+            <h1 className="ny-premium-hero-title">정통 종합사주</h1>
             <p className="ny-premium-price">
               <span>
                 <s>{formatPrice(NEWYEAR_LIST_PRICE)}</s>
