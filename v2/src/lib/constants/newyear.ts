@@ -20,9 +20,9 @@ export const NEWYEAR_PROMISES = [
 ] as const;
 
 /** 결제·표시에 쓰는 런칭가. */
-export const NEWYEAR_REPORT_PRICE = 24900;
+export const NEWYEAR_REPORT_PRICE = 26900;
 /** 2인 팩 결제·표시가. */
-export const NEWYEAR_REPORT_PRICE_DUO = 43800;
+export const NEWYEAR_REPORT_PRICE_DUO = 46900;
 /** 화면 비교용 정가. */
 export const NEWYEAR_LIST_PRICE = 89900;
 /** 2인 팩 화면 비교용 정가. */
