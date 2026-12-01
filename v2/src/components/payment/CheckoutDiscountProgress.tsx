@@ -20,7 +20,14 @@ export function CheckoutDiscountProgress() {
     startedAt.current = Date.now();
     const tick = () => {
       const start = startedAt.current ?? Date.now();
-      setRemainMs(Math.max(0, DURATION_MS - (Date.now() - start)));
+      const elapsed = Date.now() - start;
+      // 2분이 끝나면 같은 구간을 다시 채운다.
+      if (elapsed >= DURATION_MS) {
+        startedAt.current = Date.now();
+        setRemainMs(DURATION_MS);
+        return;
+      }
+      setRemainMs(DURATION_MS - elapsed);
     };
     tick();
     const id = window.setInterval(tick, 200);
