@@ -110,6 +110,11 @@ export type OrderRecord = {
   approvedAt: number | null;
   /** 주문 생성 시 브라우저에서 수집. 없으면 null. */
   metaClick: OrderMetaClick | null;
+  /**
+   * 2인 주문일 때 상대 입력 스냅샷. analysis 행이 이후 solo 체크아웃으로 비워져도
+   * 이 주문이 결제되면 peer 생성에 쓴다. 1인 주문은 null.
+   */
+  duoPartner: DuoPartnerInput | null;
 };
 
 export type OrderPatch = Partial<Pick<OrderRecord, "status" | "paymentKey" | "method" | "approvedAt">>;

@@ -4,7 +4,13 @@ import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { buildSajuProfile, calculateSaju } from "@/lib/saju";
 import { relationshipLabel, type AnalysisInput } from "@/lib/validation/analysisInput";
-import { PRODUCT_DOHWA, PRODUCT_NEWYEAR, productOf, type ProductId } from "@/lib/constants/newyear";
+import {
+  NEWYEAR_REPORT_PRICE_DUO,
+  PRODUCT_DOHWA,
+  PRODUCT_NEWYEAR,
+  productOf,
+  type ProductId,
+} from "@/lib/constants/newyear";
 import { CURRENT_REPORT_VERSION, resolveReportVersion } from "@/lib/constants/reportVersion";
 import { AiReportError, generateReport } from "./ai/generateReport";
 import { generateNextSajuChaptersBatch } from "./ai/generateSajuChaptersReport";
@@ -20,7 +26,12 @@ import { sendReportEmail } from "./email/sendReportEmail";
 import { sendReportFailureAlert } from "./email/sendReportFailureAlert";
 import { REPORT_LEASE_MS } from "./analysisClaim";
 import { INTERNAL_HEADER, internalToken } from "./internalAuth";
-import { getAnalysisStore, type AnalysisRecord, type StoredAiReport } from "./store";
+import {
+  getAnalysisStore,
+  type AnalysisRecord,
+  type DuoPartnerInput,
+  type StoredAiReport,
+} from "./store";
 
 /** 미결제 분석은 이 기간이 지나면 삭제한다. 개인정보 보관 최소화. */
 const UNPAID_ANALYSIS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -164,16 +175,20 @@ export async function createAnalysis(input: AnalysisInput, product: ProductId = 
 }
 
 /**
- * 2인 팩 primary에 저장된 상대 입력으로 peer analysis를 만든다.
+ * 2인 팩 상대 입력으로 peer analysis를 만든다.
  * 이미 peer가 있으면 그 token을 돌려준다. 상대 입력이 없으면 null.
+ * @param partnerOverride 주문에 고정된 상대 입력(체크아웃 레이스로 analysis가 비워진 경우).
  */
-async function ensureDuoPartnerAnalysis(primary: AnalysisRecord): Promise<string | null> {
+async function ensureDuoPartnerAnalysis(
+  primary: AnalysisRecord,
+  partnerOverride?: DuoPartnerInput | null,
+): Promise<string | null> {
   const store = getAnalysisStore();
   if (primary.duoPeerToken) {
     const existing = await store.get(primary.duoPeerToken);
     if (existing) return primary.duoPeerToken;
   }
-  const partner = primary.duoPartner;
+  const partner = partnerOverride ?? primary.duoPartner;
   if (!partner) return null;
 
   const concern = typeof partner.concern === "string" ? partner.concern.trim() : "";
@@ -218,8 +233,15 @@ async function ensureDuoPartnerAnalysis(primary: AnalysisRecord): Promise<string
   return peer.token;
 }
 
-/** 결제가 확인된 분석을 열고 리포트 생성을 시작한다. 결제 승인 검증을 마친 서버 코드에서만 호출한다. */
-export async function markAnalysisPaid(token: string): Promise<boolean> {
+/**
+ * 결제가 확인된 분석을 열고 리포트 생성을 시작한다. 결제 승인 검증을 마친 서버 코드에서만 호출한다.
+ * @param amount 확정된 주문 금액. 2인 peer는 이 값이 2인 가격일 때만 만든다(1인 결제창·2인 플래그 레이스 방지).
+ * @param duoPartner 주문에 고정된 상대 입력. analysis가 비워져 있어도 2인 결제면 peer를 만든다.
+ */
+export async function markAnalysisPaid(
+  token: string,
+  options: { amount?: number; duoPartner?: DuoPartnerInput | null } = {},
+): Promise<boolean> {
   const store = getAnalysisStore();
   const record = await store.get(token);
   if (!record) return false;
@@ -227,11 +249,24 @@ export async function markAnalysisPaid(token: string): Promise<boolean> {
     await store.update(token, { paidAt: Date.now() });
   }
 
-  // 2인 팩: 상대 analysis를 만들고 양쪽 생성을 시작한다. 메일은 둘 다 끝난 뒤에만 보낸다.
+  // 2인 peer는 “이번 결제 금액 = 2인 가격”일 때만. 분석 행의 duo 플래그만 보면 안 된다.
+  const paidDuo = options.amount === NEWYEAR_REPORT_PRICE_DUO;
+  const orderPartner = options.duoPartner ?? null;
   let peerToken: string | null = null;
-  if (record.duoPack || record.duoPartner) {
+  if (paidDuo) {
     const latest = await store.get(token);
-    if (latest) peerToken = await ensureDuoPartnerAnalysis(latest);
+    if (latest) peerToken = await ensureDuoPartnerAnalysis(latest, orderPartner);
+    if (!peerToken) {
+      console.error(
+        `[analysis] ${shortToken(token)} duo amount paid but peer could not be created (missing partner input)`,
+      );
+    }
+  } else if (record.duoPartner || (record.duoPack && !record.duoPeerToken)) {
+    // 1인(또는 금액 미확인) 결제인데 체크아웃만 2인으로 바뀐 상태 → 상대 입력·플래그 폐기.
+    console.warn(
+      `[analysis] ${shortToken(token)} solo/unknown pay clears pending duo flags amount=${options.amount ?? "n/a"}`,
+    );
+    await store.update(token, { duoPack: false, duoRole: null, duoPartner: null });
   }
 
   const refreshed = await store.get(token);

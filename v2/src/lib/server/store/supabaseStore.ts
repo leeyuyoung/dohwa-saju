@@ -65,6 +65,7 @@ type OrderRow = {
   updated_at: string;
   approved_at: string | null;
   meta_click: OrderRecord["metaClick"];
+  duo_partner: OrderRecord["duoPartner"];
 };
 
 const toIso = (time: number) => new Date(time).toISOString();
@@ -80,6 +81,7 @@ const toOrderRow = (order: OrderRecord): OrderRow => ({
   updated_at: toIso(order.updatedAt),
   approved_at: order.approvedAt === null ? null : toIso(order.approvedAt),
   meta_click: order.metaClick,
+  duo_partner: order.duoPartner,
 });
 
 const fromOrderRow = (row: OrderRow): OrderRecord => ({
@@ -93,6 +95,7 @@ const fromOrderRow = (row: OrderRow): OrderRecord => ({
   updatedAt: Date.parse(row.updated_at),
   approvedAt: row.approved_at === null ? null : Date.parse(row.approved_at),
   metaClick: row.meta_click ?? null,
+  duoPartner: row.duo_partner ?? null,
 });
 
 function profileForStorage(record: AnalysisRecord): SajuProfile {

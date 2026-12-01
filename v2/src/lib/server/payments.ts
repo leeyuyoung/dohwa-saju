@@ -196,6 +196,8 @@ export async function createPayappOrder(
   });
 
   const orderId = `${productOf(record) === PRODUCT_NEWYEAR ? "ny" : "dohwa"}_${randomBytes(16).toString("base64url")}`;
+  // 상대 입력은 주문에도 고정한다. 나중에 solo 체크아웃이 analysis를 비워도 이 주문 결제 시 peer를 만들 수 있다.
+  const orderDuoPartner = pack === "duo" && partner ? patch.duoPartner ?? null : null;
   const order: OrderRecord = {
     orderId,
     token,
@@ -207,6 +209,7 @@ export async function createPayappOrder(
     updatedAt: now,
     approvedAt: null,
     metaClick,
+    duoPartner: orderDuoPartner,
   };
   await store.createOrder(order);
 
@@ -274,7 +277,7 @@ async function completePaidOrder(order: OrderRecord, mulNo: string, method: stri
     method,
     approvedAt,
   });
-  await markAnalysisPaid(order.token);
+  await markAnalysisPaid(order.token, { amount: order.amount, duoPartner: order.duoPartner });
   await trackPaidFunnel(order.token, order.orderId, approvedAt);
 
   // 픽셀과 같은 event_id(주문번호)로 CAPI Purchase를 보낸다. 실패해도 결제는 유지한다.
@@ -331,7 +334,7 @@ export async function handlePayappFeedback(fields: Record<string, string>): Prom
 
   if (payState === PAY_STATE_PAID) {
     if (order.status === "paid") {
-      await markAnalysisPaid(order.token);
+      await markAnalysisPaid(order.token, { amount: order.amount, duoPartner: order.duoPartner });
       await trackPaidFunnel(order.token, order.orderId, order.approvedAt ?? Date.now());
       return "ok";
     }
