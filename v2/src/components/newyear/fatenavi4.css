@@ -435,12 +435,12 @@
 
 .ny-premium-hero-title {
   margin: 0 0 0.85rem;
-  color: #7a2430;
-  font-family: "Hogook", "호국체", var(--font-hogook), cursive;
-  font-size: clamp(1.85rem, 8.2vw, 2.35rem);
+  color: #1c1c1c;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: clamp(2rem, 9vw, 2.55rem);
   font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .ny-premium-price {
@@ -577,6 +577,19 @@
   font-size: 0.85rem;
   font-weight: 700;
   text-align: center;
+}
+
+.ny-premium-bridge {
+  margin: 0;
+  padding: 1.25rem 1.1rem 0.85rem;
+  color: #1c1c1c;
+  font-family: var(--font-serif), "Noto Serif KR", serif;
+  font-size: clamp(1.05rem, 4.6vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
 }
 
 .ny-premium-toc {
@@ -2249,7 +2262,7 @@
 
 .ny-premium-checkout-hero-title {
   margin: 0;
-  color: #7a2430;
+  color: #1c1c1c;
   font-family: "Hogook", "호국체", var(--font-hogook), cursive;
   font-size: clamp(1.4rem, 6.2vw, 1.9rem);
   font-weight: 700;

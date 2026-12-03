@@ -157,6 +157,8 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
             <p className="ny-premium-note">좋은 말만 하지 않습니다. 길을 알려드립니다.</p>
           </section>
 
+          <p className="ny-premium-bridge">어렵지 않습니다. 쉽게 풀이해드립니다.</p>
+
           <section className="ny-premium-trust" aria-label="해석 근거">
             <p className="ny-premium-trust-hook">
               <span className="ny-premium-trust-mark">혼자</span> 만들지 않았습니다.
@@ -295,8 +297,8 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
 
           <footer className="ny-premium-legal">
             <p>
-              본 서비스의 해석은 사주 명리학의 전통적 해석 체계를 바탕으로 한 참고용 콘텐츠이며, 의료·법률·투자 등
-              전문적인 판단을 대신하지 않습니다.
+              본 서비스는 명리학 체계를 학습한 AI 알고리즘이 개인별 사주를 분석해 제공하는 참고용 콘텐츠로,
+              의료·법률·투자 등 전문적 판단을 대신하지 않습니다.
             </p>
             <nav className="ny-premium-legal-nav" aria-label="약관 및 사업자 정보">
               {NEWYEAR_LEGAL_LINKS.map((link, index) => (
