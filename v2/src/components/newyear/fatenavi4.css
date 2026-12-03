@@ -4102,6 +4102,14 @@
 }
 
 /* ===== Cream cards (hero / 구성 / trust) — TOC와 동일 톤 ===== */
+.ny-premium-hero,
+.ny-premium-section,
+.ny-premium-trust {
+  width: calc(100% + 10px);
+  margin-left: -5px;
+  margin-right: -5px;
+}
+
 .ny-premium-hero {
   border-color: rgb(28 28 28 / 0.42);
   border-radius: 4px;
