@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { DETAILED_REPORT_LIST_PRICE, DETAILED_REPORT_PRICE, formatWon } from "@/lib/constants/service";
 
@@ -16,7 +18,13 @@ const DEFAULT_SAVED = DETAILED_REPORT_LIST_PRICE - DETAILED_REPORT_PRICE;
 /** 결제 이탈 방지 팝업. 도화 시트·FateNavi 결제 뒤로가기에서 같이 쓴다. */
 export function CheckoutExitModal({ open, onContinue, onLeave, savedAmount }: CheckoutExitModalProps) {
   const saved = savedAmount ?? DEFAULT_SAVED;
-  return (
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const modal = (
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center px-6">
@@ -66,4 +74,7 @@ export function CheckoutExitModal({ open, onContinue, onLeave, savedAmount }: Ch
       )}
     </AnimatePresence>
   );
+
+  if (!mounted) return null;
+  return createPortal(modal, document.body);
 }
