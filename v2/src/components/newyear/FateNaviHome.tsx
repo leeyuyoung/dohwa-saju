@@ -43,13 +43,20 @@ const PREMIUM_KAKAO_REVIEWS = Array.from({ length: 11 }, (_, i) => {
   return `/images/fatenavi4/kakao-reviews/review-${n}.jpg`;
 });
 
+/** 2번째 줄 첫 장(03) ↔ 마지막 줄 첫 장(10) 교체 */
+const PREMIUM_KAKAO_ORDERED = [...PREMIUM_KAKAO_REVIEWS];
+[PREMIUM_KAKAO_ORDERED[2], PREMIUM_KAKAO_ORDERED[9]] = [
+  PREMIUM_KAKAO_ORDERED[9],
+  PREMIUM_KAKAO_ORDERED[2],
+];
+
 /** 2열·3열·2열 리듬으로 나열 (합 11) */
 const PREMIUM_KAKAO_ROWS: { cols: 2 | 3; images: string[] }[] = [
-  { cols: 2, images: PREMIUM_KAKAO_REVIEWS.slice(0, 2) },
-  { cols: 3, images: PREMIUM_KAKAO_REVIEWS.slice(2, 5) },
-  { cols: 2, images: PREMIUM_KAKAO_REVIEWS.slice(5, 7) },
-  { cols: 2, images: PREMIUM_KAKAO_REVIEWS.slice(7, 9) },
-  { cols: 2, images: PREMIUM_KAKAO_REVIEWS.slice(9, 11) },
+  { cols: 2, images: PREMIUM_KAKAO_ORDERED.slice(0, 2) },
+  { cols: 3, images: PREMIUM_KAKAO_ORDERED.slice(2, 5) },
+  { cols: 2, images: PREMIUM_KAKAO_ORDERED.slice(5, 7) },
+  { cols: 2, images: PREMIUM_KAKAO_ORDERED.slice(7, 9) },
+  { cols: 2, images: PREMIUM_KAKAO_ORDERED.slice(9, 11) },
 ];
 
 export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
@@ -151,7 +158,7 @@ export function FateNaviHome({ theme }: { theme: FateNaviThemeId }) {
             <ul className="ny-premium-bullets">
               <li>타고난 기질과 강점·약점</li>
               <li>100년 인생 흐름과 갈림길</li>
-              <li>2027년은 월별로까지</li>
+              <li>2027년은 월별 분석</li>
               <li>지금 고민에 맞춘 실행 포인트</li>
             </ul>
             <p className="ny-premium-note">좋은 말만 하지 않습니다. 길을 알려드립니다.</p>

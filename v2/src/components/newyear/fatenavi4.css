@@ -1343,6 +1343,8 @@
 }
 
 .ny-premium-kakao-item {
+  display: flex;
+  align-items: center;
   overflow: hidden;
   border-radius: 8px;
   background: #b7c7d6;
