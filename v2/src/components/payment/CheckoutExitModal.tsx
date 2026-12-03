@@ -40,7 +40,7 @@ export function CheckoutExitModal({ open, onContinue, onLeave, savedAmount }: Ch
             transition={{ type: "spring", stiffness: 420, damping: 28 }}
             className="relative z-10 w-full max-w-[20.5rem] rounded-[1.35rem] bg-white px-5 pb-5 pt-6 shadow-[0_18px_48px_rgb(0_0_0_/_0.28)]"
           >
-            <h2 id="checkout-exit-title" className="text-left font-gothic text-[22px] font-bold leading-snug tracking-[-0.02em] text-[#111827]">
+            <h2 id="checkout-exit-title" className="text-left font-gothic text-[18px] font-bold leading-snug tracking-[-0.02em] text-[#111827]">
               지금 나가면{" "}
               <span className="inline rounded-md bg-[#ffe4ec] px-1.5 py-0.5 text-[#e11d48]">{formatWon(saved)}원</span>
               <br />
@@ -50,14 +50,14 @@ export function CheckoutExitModal({ open, onContinue, onLeave, savedAmount }: Ch
             <button
               type="button"
               onClick={onContinue}
-              className="mt-7 flex h-12 w-full items-center justify-center rounded-full bg-[#e11d48] font-gothic text-[16px] font-semibold text-white transition-opacity hover:opacity-95 active:opacity-90"
+              className="mt-6 flex h-11 w-full items-center justify-center rounded-full bg-[#e11d48] font-gothic text-[14px] font-semibold text-white transition-opacity hover:opacity-95 active:opacity-90"
             >
               혜택 받고 계속하기
             </button>
             <button
               type="button"
               onClick={onLeave}
-              className="mt-3 flex h-10 w-full items-center justify-center font-gothic text-[14px] text-[#9ca3af] transition-colors hover:text-[#6b7280]"
+              className="mt-2.5 flex h-9 w-full items-center justify-center font-gothic text-[13px] text-[#9ca3af] transition-colors hover:text-[#6b7280]"
             >
               나가기
             </button>

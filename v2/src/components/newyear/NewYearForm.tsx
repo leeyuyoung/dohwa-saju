@@ -79,14 +79,22 @@ export function NewYearForm({ theme = "hanji" }: { theme?: FateNaviThemeId }) {
   const router = useRouter();
   const basePath = themeOf(theme).basePath;
   const trackPremiumFunnel = theme === "premium";
-  /** sheep/premium만 크림 배경. hanji(FateNavi3) 폼은 어두운 바탕이라 밝은 글자. */
-  const isLight = theme === "sheep" || theme === "premium";
-  const muteClass = isLight ? "text-[rgb(42_33_24/0.8)]" : theme === "hanji" ? "text-[#f6ecd8]" : "text-white";
+  /** sheep만 크림 배경. premium/hanji 폼은 어두운 바탕이라 밝은 글자. */
+  const isLight = theme === "sheep";
+  const muteClass = isLight
+    ? "text-[rgb(42_33_24/0.8)]"
+    : theme === "premium"
+      ? "text-[#f0ebe3]"
+      : theme === "hanji"
+        ? "text-[#f6ecd8]"
+        : "text-white";
   const softClass = isLight
     ? "text-[rgb(42_33_24/0.8)]"
-    : theme === "hanji"
-      ? "text-[rgb(246_236_216/0.85)]"
-      : "text-white/80";
+    : theme === "premium"
+      ? "text-[rgb(240_235_227/0.85)]"
+      : theme === "hanji"
+        ? "text-[rgb(246_236_216/0.85)]"
+        : "text-white/80";
   const [values, setValues] = useState<AnalysisFormValues>(EMPTY_FORM_VALUES);
   const [gender, setGender] = useState<Gender | "">("");
   const [digits, setDigits] = useState("");

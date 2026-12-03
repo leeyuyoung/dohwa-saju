@@ -1,13 +1,13 @@
 /* FateNavi2 — 수묵·한지 프리미엄 톤 (히어로 양 이미지) */
 
 .ny-premium {
-  --bg-light: #f5f3ee;
-  --bg-dark: #1c1c1c;
-  --ny-bg: #f5f3ee;
-  --ny-card: #faf9f6;
-  --ny-ink: #1c1c1c;
-  --ny-muted: rgb(28 28 28 / 0.58);
-  --ny-line: rgb(28 28 28 / 0.14);
+  --bg-light: #1c1c1c;
+  --bg-dark: #181818;
+  --ny-bg: #181818;
+  --ny-card: #1c1c1c;
+  --ny-ink: #f0ebe3;
+  --ny-muted: rgb(240 235 227 / 0.58);
+  --ny-line: rgb(255 255 255 / 0.12);
   --route: #d4521c;
   --ny-warn: #d4521c;
   --ny-seal: #d4521c;
@@ -16,23 +16,23 @@
   --ny-go: #4a6350;
   --bad: #b84316;
   --ny-stop: #b84316;
-  --text: #1c1c1c;
-  --text-sub: rgb(28 28 28 / 0.58);
-  --line: rgb(28 28 28 / 0.14);
+  --text: #f0ebe3;
+  --text-sub: rgb(240 235 227 / 0.58);
+  --line: rgb(255 255 255 / 0.12);
   background:
-    radial-gradient(ellipse at 78% 8%, rgb(226 110 45 / 0.08), transparent 36%),
-    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.7), transparent 48%),
-    #f5f3ee;
-  color: #1c1c1c;
+    radial-gradient(ellipse at 78% 8%, rgb(226 110 45 / 0.26), transparent 42%),
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.12), transparent 54%),
+    #181818;
+  color: #f0ebe3;
 }
 
-/* 인트로 랜딩: 수묵 한지·먹 분위기 */
+/* 인트로 랜딩: 시크·웅장한 먹 블랙 */
 .ny-premium:has(.ny-premium-landing) {
   background:
-    radial-gradient(ellipse at 82% 4%, rgb(226 90 35 / 0.12) 0%, transparent 28%),
-    radial-gradient(ellipse at 18% 0%, rgb(28 28 28 / 0.05) 0%, transparent 34%),
-    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.9), transparent 50%),
-    linear-gradient(180deg, #ebe8e2 0%, #f5f3ee 14%, #f5f3ee 100%);
+    radial-gradient(ellipse at 82% 4%, rgb(226 90 35 / 0.28) 0%, transparent 32%),
+    radial-gradient(ellipse at 18% 0%, rgb(212 175 110 / 0.16) 0%, transparent 38%),
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.11), transparent 54%),
+    linear-gradient(180deg, #222222 0%, #181818 16%, #181818 100%);
 }
 
 .ny-premium .ny-frame {
@@ -65,7 +65,7 @@
   align-items: center;
   min-height: 3.25rem; /* ~52px */
   padding: 0.75rem 1rem;
-  background: #ebe6dc;
+  background: #121212;
 }
 
 .ny-premium .ny-header-banner-img {
@@ -83,6 +83,8 @@
 .ny-premium .ny-header-banner .ny-brand {
   position: relative;
   z-index: 1;
+  /* 밝은 히어로 배너 위 — 먹색 로고 */
+  color: #1c1c1c;
 }
 
 .ny-premium .ny-main:has(.ny-form) {
@@ -102,7 +104,7 @@
 .ny-premium .ny-title,
 .ny-premium .ny-sub {
   font-family: var(--font-serif), "Noto Serif KR", serif;
-  color: #1c1c1c;
+  color: #f0ebe3;
 }
 
 .ny-premium .ny-en,
@@ -113,7 +115,7 @@
 
 .ny-premium .ny-body,
 .ny-premium .ny-caption {
-  color: rgb(28 28 28 / 0.64);
+  color: rgb(240 235 227 / 0.64);
 }
 
 .ny-premium .ny-field,
@@ -124,23 +126,23 @@
 .ny-premium .ny-field,
 .ny-premium .ny-choice,
 .ny-premium .ny-textarea {
-  border: 1px solid rgb(28 28 28 / 0.16);
+  border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 8px;
-  background: #faf9f6;
-  color: #1c1c1c;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75);
+  background: #141414;
+  color: #f0ebe3;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 
 .ny-premium .ny-field::placeholder,
 .ny-premium .ny-textarea::placeholder,
 .ny-premium .ny-time-part::placeholder {
-  color: rgb(28 28 28 / 0.34);
+  color: rgb(240 235 227 / 0.34);
 }
 
 .ny-premium .ny-choice.is-on {
-  background: #1c1c1c;
-  border-color: #1c1c1c;
-  color: #f5f3ee;
+  background: #f0ebe3;
+  border-color: #f0ebe3;
+  color: #090909;
   box-shadow: none;
 }
 
@@ -151,49 +153,49 @@
 }
 
 .ny-premium .ny-form-label {
-  color: #1c1c1c;
+  color: #f0ebe3;
 }
 
 .ny-premium .ny-form-hint {
-  color: rgb(28 28 28 / 0.48);
+  color: rgb(240 235 227 / 0.48);
 }
 
 .ny-premium.ny-ink,
 .ny-premium.ny-ink .ny-frame {
   background:
-    radial-gradient(ellipse at 78% 0%, rgb(226 110 45 / 0.07), transparent 40%),
-    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.65), transparent 48%),
-    #f5f3ee;
+    radial-gradient(ellipse at 78% 0%, rgb(226 110 45 / 0.24), transparent 44%),
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.12), transparent 54%),
+    #181818;
 }
 
 .ny-premium .ny-form .text-white {
-  color: #1c1c1c;
+  color: #f0ebe3;
 }
 
 .ny-premium .ny-form .text-white\/80 {
-  color: rgb(28 28 28 / 0.8);
+  color: rgb(240 235 227 / 0.8);
 }
 
 .ny-premium .ny-form .text-white\/45 {
-  color: rgb(28 28 28 / 0.45);
+  color: rgb(240 235 227 / 0.45);
 }
 
 .ny-premium .ny-form .border-white {
-  border-color: #1c1c1c;
-  background: #1c1c1c;
+  border-color: #f0ebe3;
+  background: #f0ebe3;
 }
 
 .ny-premium .ny-form .border-white\/35 {
-  border-color: rgb(28 28 28 / 0.35);
+  border-color: rgb(240 235 227 / 0.35);
 }
 
 .ny-premium .ny-form .border-white.bg-white {
-  border-color: #1c1c1c;
-  background: #1c1c1c;
+  border-color: #f0ebe3;
+  background: #f0ebe3;
 }
 
 .ny-premium .ny-form .border-white.bg-white .text-black {
-  color: #f5f3ee;
+  color: #090909;
 }
 
 .ny-premium .ny-form-error {
@@ -230,7 +232,7 @@
   width: min(100%, var(--ny-col));
   transform: translateX(-50%);
   padding: 0.25rem 0.55rem calc(0.25rem + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, transparent, rgb(245 243 238 / 0.96) 28%);
+  background: linear-gradient(180deg, transparent, rgb(24 24 24 / 0.96) 28%);
   pointer-events: none;
 }
 
@@ -239,7 +241,7 @@
 }
 
 .ny-premium:has(.ny-premium-landing) .ny-sticky-cta {
-  background: linear-gradient(180deg, rgb(245 243 238 / 0) 0%, rgb(245 243 238 / 0.92) 40%, #f5f3ee 70%);
+  background: linear-gradient(180deg, rgb(24 24 24 / 0) 0%, rgb(24 24 24 / 0.92) 40%, #181818 70%);
 }
 
 .ny-premium .ny-paper,
@@ -248,22 +250,22 @@
 .ny-premium .ny-compare,
 .ny-premium .ny-lock,
 .ny-premium .ny-route-card {
-  border: 1px solid rgb(28 28 28 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 16px;
-  background: #faf9f6;
-  box-shadow: 0 10px 24px rgb(28 28 28 / 0.07);
+  background: #141414;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
 }
 
 .ny-premium .ny-chapter-num,
 .ny-premium .ny-section-num {
   border: none;
   border-radius: 999px;
-  background: #1c1c1c;
-  color: #f5f3ee;
+  background: #f0ebe3;
+  color: #090909;
 }
 
 .ny-premium .ny-footer {
-  color: rgb(28 28 28 / 0.48);
+  color: rgb(240 235 227 / 0.48);
 }
 
 /* 랜딩 */
@@ -284,11 +286,11 @@
   margin-bottom: 0.55rem;
   padding: 0 1.25rem 1.65rem;
   border: 1.25px solid rgb(28 28 28 / 0.42);
-  border-radius: 0;
+  border-radius: 4px;
   background:
     radial-gradient(ellipse at 82% 12%, rgb(226 90 35 / 0.1) 0%, transparent 42%),
     linear-gradient(180deg, #ffffff 0%, #faf9f6 52%, #f3f1eb 100%);
-  box-shadow: 0 14px 28px rgb(28 28 28 / 0.07);
+  box-shadow: 0 14px 28px rgb(0 0 0 / 0.35);
   outline: 1px solid rgb(28 28 28 / 0.28);
   outline-offset: -5px;
   text-align: center;
@@ -486,7 +488,7 @@
 .ny-premium-section {
   padding: 1.2rem 1rem 1.35rem;
   border: 1.5px solid #1c1c1c;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #faf9f6;
 }
 
@@ -582,7 +584,7 @@
 .ny-premium-bridge {
   margin: 0;
   padding: 1.25rem 1.1rem 0.85rem;
-  color: #1c1c1c;
+  color: #f0ebe3;
   font-family: var(--font-serif), "Noto Serif KR", serif;
   font-size: clamp(1.05rem, 4.6vw, 1.25rem);
   font-weight: 700;
@@ -614,7 +616,7 @@
   align-items: center;
   gap: 0.45rem;
   padding: 1.25rem 1rem 0.35rem;
-  border-radius: 3px 3px 0 0;
+  border-radius: 4px 4px 0 0;
   background: #faf9f6;
   text-align: center;
 }
@@ -650,7 +652,7 @@
   flex-direction: column;
   gap: 0;
   padding: 0.85rem 1rem 1.25rem;
-  border-radius: 0 0 3px 3px;
+  border-radius: 0 0 4px 4px;
   background: #faf9f6;
 }
 
@@ -1058,10 +1060,11 @@
   padding: 1.15rem 0.7rem 1.2rem;
   gap: 0.6rem;
   justify-content: space-between;
-  background: #dedad3;
-  color: rgb(28 28 28 / 0.48);
-  border: 1px solid rgb(28 28 28 / 0.1);
-  filter: grayscale(0.4);
+  background:
+    linear-gradient(180deg, #242424 0%, #1c1c1c 100%);
+  color: rgb(240 235 227 / 0.48);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  filter: grayscale(0.3) brightness(1.05);
   box-shadow: none;
   transform: scale(0.92);
   transform-origin: left center;
@@ -1076,13 +1079,13 @@
 
 .ny-premium-compare-card.is-before .ny-premium-compare-label {
   font-size: 0.78rem;
-  color: rgb(28 28 28 / 0.5);
+  color: rgb(240 235 227 / 0.52);
 }
 
 .ny-premium-compare-card.is-before .ny-premium-compare-price {
   margin-top: 0.3rem;
   font-size: 0.98rem;
-  color: rgb(28 28 28 / 0.52);
+  color: rgb(240 235 227 / 0.52);
 }
 
 .ny-premium-compare-card.is-before li {
@@ -1094,7 +1097,7 @@
   line-height: 1.3;
   font-size: 0.72rem;
   font-weight: 500;
-  border-top-color: rgb(28 28 28 / 0.08);
+  border-top-color: rgb(255 255 255 / 0.07);
 }
 
 .ny-premium-compare-card.is-after {
@@ -1107,12 +1110,12 @@
   gap: 0.75rem;
   border: 1.5px solid #d4521c;
   background:
-    radial-gradient(ellipse at 80% 0%, rgb(226 110 45 / 0.14), transparent 45%),
-    #faf9f6;
-  color: #1c1c1c;
+    radial-gradient(ellipse at 80% 0%, rgb(226 110 45 / 0.22), transparent 48%),
+    linear-gradient(180deg, #222222 0%, #181818 100%);
+  color: #f0ebe3;
   box-shadow:
-    0 16px 32px rgb(28 28 28 / 0.16),
-    0 0 0 1px rgb(212 82 28 / 0.08);
+    0 16px 32px rgb(0 0 0 / 0.4),
+    0 0 0 1px rgb(212 82 28 / 0.18);
 }
 
 .ny-premium-compare-card.is-after .ny-premium-compare-label {
@@ -1121,13 +1124,13 @@
 }
 
 .ny-premium-compare-card.is-after .ny-premium-compare-price {
-  color: #1c1c1c;
+  color: #f0ebe3;
   font-size: 1.28rem;
 }
 
 .ny-premium-compare-card.is-after li {
   border-top-color: rgb(212 82 28 / 0.22);
-  color: #1c1c1c;
+  color: #f0ebe3;
   font-size: 0.84rem;
   font-weight: 700;
 }
@@ -1173,7 +1176,7 @@
   gap: 1.45rem;
   padding: 1.85rem 1.1rem 1.7rem;
   border: 1.5px solid #1c1c1c;
-  border-radius: 8px;
+  border-radius: 4px;
   background:
     radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.75), transparent 55%),
     #faf9f6;
@@ -2593,7 +2596,7 @@
 
 .ny-premium:has(.ny-legal-doc).ny-ink,
 .ny-premium:has(.ny-legal-doc).ny-ink .ny-frame {
-  background: #f5f3ee;
+  background: #090909;
 }
 
 /* Admin — 프리미엄 종합사주 톤 (크림·세리프·오렌지 액센트) */
@@ -3789,4 +3792,665 @@
     text-decoration: none !important;
     color: inherit !important;
   }
+}
+
+
+/* ===== FateNavi black theme surface overrides ===== */
+.ny-premium-compare-title,
+.ny-premium-compare-foot-lead,
+.ny-premium-kakao-title {
+  color: #f0ebe3;
+}
+
+.ny-premium-compare-card.is-before {
+  background: linear-gradient(180deg, #242424 0%, #1c1c1c 100%);
+  color: rgb(240 235 227 / 0.48);
+  border-color: rgb(255 255 255 / 0.1);
+  filter: grayscale(0.3) brightness(1.05);
+}
+
+.ny-premium-compare-card.is-before .ny-premium-compare-label,
+.ny-premium-compare-card.is-before .ny-premium-compare-price {
+  color: rgb(240 235 227 / 0.52);
+}
+
+.ny-premium-compare-card.is-before li {
+  border-top-color: rgb(255 255 255 / 0.07);
+}
+
+.ny-premium-compare-card.is-after {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgb(226 110 45 / 0.22), transparent 48%),
+    linear-gradient(180deg, #222222 0%, #181818 100%);
+  color: #f0ebe3;
+  box-shadow:
+    0 16px 32px rgb(0 0 0 / 0.4),
+    0 0 0 1px rgb(212 82 28 / 0.18);
+}
+
+.ny-premium-compare-card.is-after .ny-premium-compare-label {
+  color: #d4521c;
+}
+
+.ny-premium-compare-card.is-after .ny-premium-compare-price,
+.ny-premium-compare-card.is-after li {
+  color: #f0ebe3;
+}
+
+.ny-premium-compare-foot-sub {
+  color: rgb(240 235 227 / 0.68);
+}
+
+.ny-premium-legal {
+  border-top-color: rgb(255 255 255 / 0.1);
+  color: rgb(240 235 227 / 0.48);
+}
+
+.ny-premium-legal-item {
+  color: rgb(240 235 227 / 0.28);
+}
+
+.ny-premium-legal a {
+  color: rgb(240 235 227 / 0.55);
+}
+
+.ny-premium-review-card {
+  border-color: rgb(255 255 255 / 0.1);
+  background: #1a1a1a;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.35);
+}
+
+.ny-premium-review-name {
+  color: #f0ebe3;
+}
+
+.ny-premium-review-body {
+  color: rgb(240 235 227 / 0.82);
+}
+
+.ny-premium-review-quote {
+  border-color: rgb(255 255 255 / 0.14);
+  background: #323232;
+  color: #f5f1ea;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.32);
+}
+
+.ny-premium .ny-loading-title,
+.ny-premium .ny-loading-checklist-item.is-done {
+  color: #f0ebe3;
+}
+
+.ny-premium .ny-loading-caption,
+.ny-premium .ny-loading-checklist-item {
+  color: rgb(240 235 227 / 0.48);
+}
+
+.ny-premium .ny-loading-bar {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.ny-premium .ny-loading-media {
+  background: #121212;
+}
+
+.ny-premium .ny-loading-scrim {
+  background:
+    linear-gradient(180deg, rgb(9 9 9 / 0.28) 0%, transparent 22%),
+    linear-gradient(0deg, rgb(9 9 9 / 0.72) 0%, transparent 38%);
+}
+
+.ny-premium .ny-free {
+  --ny-muted: rgb(240 235 227 / 0.58);
+  --ny-line: rgb(255 255 255 / 0.12);
+  --ny-card: #141414;
+  --ny-ink: #f0ebe3;
+  color: #f0ebe3;
+  background:
+    radial-gradient(ellipse at 70% 0%, rgb(226 110 45 / 0.14), transparent 42%),
+    linear-gradient(180deg, #121212, #090909);
+}
+
+.ny-premium .ny-free-hero {
+  background:
+    radial-gradient(ellipse at 82% 18%, rgb(226 90 35 / 0.16), transparent 42%),
+    linear-gradient(180deg, #141414, #101010);
+}
+
+.ny-premium .ny-free-hero-scrim {
+  background:
+    linear-gradient(180deg, rgb(9 9 9 / 0.35) 0%, transparent 28%),
+    linear-gradient(0deg, rgb(9 9 9 / 0.96) 0%, rgb(9 9 9 / 0.55) 38%, transparent 62%);
+}
+
+.ny-premium .ny-free-title,
+.ny-premium .ny-free .ny-title,
+.ny-premium .ny-free .ny-sub,
+.ny-premium .ny-free .ny-brand {
+  color: #f0ebe3;
+}
+
+.ny-premium .ny-free-meta,
+.ny-premium .ny-free-note,
+.ny-premium .ny-free .ny-body,
+.ny-premium .ny-free .ny-caption {
+  color: rgb(240 235 227 / 0.68);
+}
+
+.ny-premium .ny-free .ny-paper,
+.ny-premium .ny-free .ny-card,
+.ny-premium .ny-free .ny-segment,
+.ny-premium .ny-free .ny-compare,
+.ny-premium .ny-free .ny-lock,
+.ny-premium .ny-free .ny-route-card {
+  border-color: rgb(255 255 255 / 0.12);
+  background: #141414;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.35);
+}
+
+.ny-premium .ny-free .ny-section-dark {
+  background: linear-gradient(180deg, #141414, #101010);
+  border-top-color: rgb(255 255 255 / 0.1);
+  border-bottom-color: rgb(255 255 255 / 0.1);
+  color: #f0ebe3;
+}
+
+.ny-premium .ny-free .ny-section-dark .ny-title,
+.ny-premium .ny-free .ny-section-dark .ny-sub,
+.ny-premium .ny-free .ny-section-dark .ny-body,
+.ny-premium .ny-free .ny-section-dark .ny-caption,
+.ny-premium .ny-free .ny-section-dark .text-white {
+  color: #f0ebe3;
+}
+
+.ny-premium .ny-free .ny-section-dark .ny-body,
+.ny-premium .ny-free .ny-section-dark .ny-caption {
+  color: rgb(240 235 227 / 0.7);
+}
+
+.ny-premium-preview-title {
+  color: #f0ebe3;
+}
+
+.ny-premium-preview-lead {
+  color: rgb(240 235 227 / 0.55);
+}
+
+.ny-premium-preview-card {
+  border-color: rgb(255 255 255 / 0.12);
+  background: #161616;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+
+.ny-premium-checkout {
+  background: #090909;
+}
+
+.ny-premium:has(.ny-premium-checkout) .ny-sticky-cta {
+  background: linear-gradient(180deg, rgb(9 9 9 / 0) 0%, rgb(9 9 9 / 0.92) 40%, #090909 72%);
+}
+
+.ny-premium:has(.ny-premium-checkout).ny-ink,
+.ny-premium:has(.ny-premium-checkout).ny-ink .ny-frame {
+  background: #090909;
+}
+
+.ny-premium-checkout-top {
+  background: #121212;
+}
+
+.ny-premium-checkout-bar {
+  background: #121212;
+}
+
+.ny-premium-checkout-back,
+.ny-premium-checkout-bar-title {
+  color: #f0ebe3;
+}
+
+.ny-premium-checkout-hero {
+  background: #121212;
+}
+
+/* 결제 히어로 로고는 이미지 위 — 가독용 다크 잉크 유지 */
+.ny-premium-checkout-hero-kicker {
+  color: rgb(28 28 28 / 0.55);
+}
+
+.ny-premium-checkout-hero-title {
+  color: #1c1c1c;
+}
+
+.ny-premium-checkout-section-packs,
+.ny-premium-checkout-section-companion,
+.ny-premium-checkout-section-form .ny-checkout-flat-fields {
+  background: #1c1c1c;
+  border-bottom-color: #090909;
+}
+
+.ny-premium-checkout-section-packs,
+.ny-premium-checkout-section-companion {
+  border-bottom: 10px solid #090909;
+}
+
+.ny-premium-checkout-section-form {
+  background: #090909;
+}
+
+.ny-premium-checkout-section-form .ny-checkout-flat-meta {
+  background: #090909;
+}
+
+.ny-premium-checkout-section-companion .ny-duo-companion > div .ny-form-label,
+.ny-premium-checkout-section-companion .ny-duo-companion section .ny-form-label,
+.ny-premium-checkout-section-form .ny-checkout-flat-fields label {
+  color: #f0ebe3;
+}
+
+.ny-premium-checkout-section-form .ny-checkout-flat-fields input {
+  border-color: rgb(255 255 255 / 0.14);
+  background: #101010;
+  color: #f0ebe3;
+}
+
+.ny-premium-checkout-section-form .ny-checkout-flat-fields input::placeholder {
+  color: rgb(240 235 227 / 0.34);
+}
+
+.ny-premium-checkout-section-form .ny-checkout-flat-fields input:focus {
+  border-color: rgb(212 175 110 / 0.45);
+}
+
+.ny-premium-checkout-pack {
+  border-color: rgb(255 255 255 / 0.12);
+  background: #242424;
+}
+
+.ny-premium-checkout-pack-title,
+.ny-premium-checkout-pack-sale {
+  color: #f0ebe3;
+}
+
+.ny-premium-checkout-pack-sub {
+  color: rgb(240 235 227 / 0.62);
+}
+
+.ny-premium-checkout-pack-list {
+  color: rgb(240 235 227 / 0.45);
+}
+
+.ny-premium .ny-legal-doc-title,
+.ny-premium .ny-legal-doc .text-paper,
+.ny-premium .ny-legal-doc .text-gold-soft {
+  color: #f0ebe3;
+}
+
+.ny-premium .ny-legal-doc-body,
+.ny-premium .ny-legal-section-body {
+  color: rgb(240 235 227 / 0.72);
+}
+
+.ny-premium .ny-legal-doc .text-mist-dim,
+.ny-premium .ny-legal-doc .text-mist {
+  color: rgb(240 235 227 / 0.48);
+}
+
+.ny-premium .ny-legal-doc dl {
+  border-color: rgb(255 255 255 / 0.12);
+  background: #141414;
+}
+
+/* ===== Cream cards (hero / 구성 / trust) — TOC와 동일 톤 ===== */
+.ny-premium-hero {
+  border-color: rgb(28 28 28 / 0.42);
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 82% 12%, rgb(226 90 35 / 0.1) 0%, transparent 42%),
+    linear-gradient(180deg, #ffffff 0%, #faf9f6 52%, #f3f1eb 100%);
+  outline-color: rgb(28 28 28 / 0.28);
+}
+
+.ny-premium-hero-corner {
+  border-color: rgb(28 28 28 / 0.7);
+}
+
+.ny-premium-hero-corner::after {
+  background: rgb(28 28 28 / 0.7);
+}
+
+.ny-premium-hero-art {
+  background: #f1ede6;
+}
+
+.ny-premium-hero-kicker {
+  color: #8a8a8a;
+}
+
+.ny-premium-hero-kicker::before,
+.ny-premium-hero-kicker::after {
+  background: rgb(138 138 138 / 0.4);
+}
+
+.ny-premium-hero-title,
+.ny-premium-price {
+  color: #1c1c1c;
+}
+
+.ny-premium-price s {
+  color: rgb(28 28 28 / 0.38);
+}
+
+.ny-premium-price-note {
+  color: rgb(28 28 28 / 0.68);
+}
+
+.ny-premium-price-note-sub {
+  color: rgb(28 28 28 / 0.45);
+}
+
+.ny-premium-section {
+  border-color: #1c1c1c;
+  border-radius: 4px;
+  background: #faf9f6;
+}
+
+.ny-premium-section-lead,
+.ny-premium-feature-label,
+.ny-premium-bullets li {
+  color: #1c1c1c;
+}
+
+.ny-premium-feature {
+  border-color: rgb(28 28 28 / 0.14);
+  background: #f0eee9;
+}
+
+.ny-premium-feature-num {
+  background: #1c1c1c;
+  color: #f5f3ee;
+}
+
+.ny-premium-note {
+  background: rgb(212 82 28 / 0.1);
+  color: #9a3a14;
+}
+
+.ny-premium-trust {
+  border-color: #1c1c1c;
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.75), transparent 55%),
+    #faf9f6;
+}
+
+.ny-premium-trust-hook,
+.ny-premium-trust-lead,
+.ny-premium-trust-close {
+  color: #1c1c1c;
+}
+
+.ny-premium-trust-chip {
+  background: #1c1c1c;
+  color: #f5f3ee;
+}
+
+.ny-premium-trust-em,
+.ny-premium-trust-body strong {
+  color: #7a2a16;
+}
+
+.ny-premium-trust-art {
+  border-color: rgb(28 28 28 / 0.14);
+  background: #ebe6dc;
+}
+
+.ny-premium-trust-body p {
+  color: rgb(28 28 28 / 0.82);
+}
+
+/* ===== TOC cream exception (keep light) ===== */
+.ny-premium-toc {
+  background:
+    radial-gradient(ellipse at 50% 12%, rgb(212 82 28 / 0.28), transparent 42%),
+    linear-gradient(165deg, #4a281c 0%, #2f1a12 48%, #1a0f0b 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 236 210 / 0.08);
+}
+
+.ny-premium-toc-head {
+  background: #faf9f6;
+  border-radius: 4px 4px 0 0;
+}
+
+.ny-premium-toc-parts {
+  background: #faf9f6;
+  border-radius: 0 0 4px 4px;
+}
+
+.ny-premium-toc-title {
+  color: #1c1c1c;
+}
+
+.ny-premium-toc-lead,
+.ny-premium-toc-part-title {
+  color: #d4521c;
+}
+
+.ny-premium-toc-part-note {
+  color: rgb(28 28 28 / 0.48);
+}
+
+.ny-premium-toc-chapters > li {
+  color: #333;
+}
+
+.ny-premium-toc-chevron {
+  color: rgb(28 28 28 / 0.38);
+}
+
+.ny-premium-toc-num {
+  color: #666;
+}
+
+.ny-premium-toc-sections li {
+  color: rgb(28 28 28 / 0.72);
+}
+
+.ny-premium-toc-section-num {
+  color: rgb(28 28 28 / 0.42);
+}
+
+.ny-premium-toc-chapters > li.is-open .ny-premium-toc-chapter-title,
+.ny-premium-toc-chapter-btn:hover .ny-premium-toc-chapter-title,
+.ny-premium-toc-chapters > li.is-open .ny-premium-toc-chevron {
+  color: #d4521c;
+}
+
+
+/* ===== Paid report: keep original cream ===== */
+.ny-premium:has(.ny-report) {
+  --bg-light: #f5f3ee;
+  --bg-dark: #1c1c1c;
+  --ny-bg: #f5f3ee;
+  --ny-card: #faf9f6;
+  --ny-ink: #1c1c1c;
+  --ny-muted: rgb(28 28 28 / 0.58);
+  --ny-line: rgb(28 28 28 / 0.14);
+  --text: #1c1c1c;
+  --text-sub: rgb(28 28 28 / 0.58);
+  --line: rgb(28 28 28 / 0.14);
+  background:
+    radial-gradient(ellipse at 78% 8%, rgb(226 110 45 / 0.08), transparent 36%),
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.7), transparent 48%),
+    #f5f3ee;
+  color: #1c1c1c;
+}
+
+.ny-premium:has(.ny-report).ny-ink,
+.ny-premium:has(.ny-report).ny-ink .ny-frame {
+  background:
+    radial-gradient(ellipse at 78% 0%, rgb(226 110 45 / 0.07), transparent 40%),
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.65), transparent 48%),
+    #f5f3ee;
+}
+
+.ny-premium:has(.ny-report) .ny-brand,
+.ny-premium:has(.ny-report) .ny-title,
+.ny-premium:has(.ny-report) .ny-sub {
+  color: #1c1c1c;
+}
+
+.ny-premium:has(.ny-report) .ny-body,
+.ny-premium:has(.ny-report) .ny-caption {
+  color: rgb(28 28 28 / 0.64);
+}
+
+.ny-premium:has(.ny-report) .ny-footer {
+  color: rgb(28 28 28 / 0.48);
+}
+
+.ny-premium:has(.ny-report) .ny-header-banner {
+  background: #ebe6dc;
+}
+
+.ny-premium:has(.ny-report) .ny-sticky-cta {
+  background: linear-gradient(180deg, transparent, rgb(245 243 238 / 0.96) 28%);
+}
+
+.ny-premium:has(.ny-report) .ny-paper,
+.ny-premium:has(.ny-report) .ny-card,
+.ny-premium:has(.ny-report) .ny-segment,
+.ny-premium:has(.ny-report) .ny-compare,
+.ny-premium:has(.ny-report) .ny-lock,
+.ny-premium:has(.ny-report) .ny-route-card {
+  border: 1px solid rgb(28 28 28 / 0.12);
+  background: #faf9f6;
+  box-shadow: 0 10px 24px rgb(28 28 28 / 0.07);
+}
+
+.ny-premium:has(.ny-report) .ny-chapter-num,
+.ny-premium:has(.ny-report) .ny-section-num {
+  background: #1c1c1c;
+  color: #f5f3ee;
+}
+
+/* ===== AfterPay waiting: keep original cream ===== */
+.ny-premium:has(.ny-afterpay) {
+  --bg-light: #f5f3ee;
+  --bg-dark: #1c1c1c;
+  --ny-bg: #f5f3ee;
+  --ny-card: #faf9f6;
+  --ny-ink: #1c1c1c;
+  --ny-muted: rgb(28 28 28 / 0.58);
+  --ny-line: rgb(28 28 28 / 0.14);
+  --text: #1c1c1c;
+  --text-sub: rgb(28 28 28 / 0.58);
+  --line: rgb(28 28 28 / 0.14);
+  background: #f5f3ee;
+  color: #1c1c1c;
+}
+
+.ny-premium:has(.ny-afterpay),
+.ny-premium:has(.ny-afterpay).ny-ink,
+.ny-premium:has(.ny-afterpay) .ny-frame,
+.ny-premium:has(.ny-afterpay).ny-ink .ny-frame {
+  background: #f5f3ee !important;
+}
+
+.ny-premium:has(.ny-afterpay) .ny-main,
+.ny-premium .ny-afterpay {
+  background: #f5f3ee !important;
+}
+
+.ny-premium:has(.ny-afterpay.is-ready) .ny-sticky-cta {
+  background: linear-gradient(180deg, rgb(245 243 238 / 0) 0%, rgb(245 243 238 / 0.92) 40%, #f5f3ee 72%);
+}
+
+.ny-premium:has(.ny-afterpay) .ny-brand,
+.ny-premium:has(.ny-afterpay) .ny-title,
+.ny-premium:has(.ny-afterpay) .ny-sub {
+  color: #1c1c1c;
+}
+
+.ny-premium:has(.ny-afterpay) .ny-header-banner {
+  background: #ebe6dc;
+}
+
+.ny-premium .ny-afterpay-title,
+.ny-premium .ny-afterpay-progress-title,
+.ny-premium .ny-afterpay-delivery-title,
+.ny-premium .ny-afterpay-step.is-active .ny-afterpay-step-label {
+  color: #1c1c1c;
+}
+
+.ny-premium .ny-afterpay-lead {
+  color: rgb(28 28 28 / 0.55);
+}
+
+.ny-premium .ny-afterpay-divider {
+  background: rgb(28 28 28 / 0.1);
+}
+
+.ny-premium .ny-afterpay-step-label {
+  color: rgb(28 28 28 / 0.78);
+}
+
+.ny-premium .ny-afterpay-step-state,
+.ny-premium .ny-afterpay-step.is-pending .ny-afterpay-step-state,
+.ny-premium .ny-afterpay-step.is-pending .ny-afterpay-step-label {
+  color: rgb(28 28 28 / 0.42);
+}
+
+.ny-premium .ny-afterpay-step.is-done .ny-afterpay-step-label {
+  color: rgb(28 28 28 / 0.72);
+}
+
+.ny-premium .ny-afterpay-step-icon {
+  color: rgb(28 28 28 / 0.38);
+}
+
+.ny-premium .ny-afterpay-delivery {
+  background: #ebe6dc;
+}
+
+.ny-premium .ny-afterpay-delivery-copy {
+  color: rgb(28 28 28 / 0.5);
+}
+
+
+/* ===== Checkout consent text on dark ===== */
+.ny-premium-checkout .ny-checkout-flat-fields p {
+  color: rgb(240 235 227 / 0.82) !important;
+}
+
+.ny-premium-checkout .ny-checkout-flat-fields a {
+  color: #f0ebe3 !important;
+}
+
+.ny-premium-checkout .ny-checkout-flat-meta label > span:last-child {
+  color: #f0ebe3 !important;
+}
+
+.ny-premium-checkout .ny-checkout-flat-meta button {
+  color: rgb(240 235 227 / 0.72) !important;
+}
+
+.ny-premium-checkout .ny-checkout-flat-meta button:hover {
+  color: #f0ebe3 !important;
+}
+
+.ny-premium-checkout .ny-checkout-flat-meta > p {
+  color: rgb(240 235 227 / 0.85) !important;
+}
+
+/* 마케팅 체크 마크 — 다크 배경용 */
+.ny-premium-checkout .ny-checkout-flat-meta label span.relative span.flex {
+  border-color: rgb(240 235 227 / 0.4) !important;
+}
+
+.ny-premium-checkout .ny-checkout-flat-meta label:has(input:checked) span.relative span.flex {
+  border-color: #f0ebe3 !important;
+  background: #f0ebe3 !important;
+}
+
+.ny-premium-checkout .ny-checkout-flat-meta label:has(input:checked) span.relative span.flex svg {
+  color: #090909 !important;
 }

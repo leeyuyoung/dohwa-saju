@@ -59,11 +59,13 @@ function RadioMark({ checked }: { checked: boolean }) {
     <span
       aria-hidden
       className={`flex h-[18px] w-[18px] items-center justify-center rounded-full border ${
-        checked ? "border-[#1c1c1c] bg-[#1c1c1c]" : "border-[rgb(28_28_28/0.35)] bg-transparent"
+        checked
+          ? "border-[#f0ebe3] bg-[#f0ebe3]"
+          : "border-[rgb(240_235_227/0.35)] bg-transparent"
       }`}
     >
       {checked ? (
-        <svg viewBox="0 0 24 24" className="h-3 w-3 text-[#f5f3ee]" fill="none">
+        <svg viewBox="0 0 24 24" className="h-3 w-3 text-[#090909]" fill="none">
           <path d="m5 12 5 5 9-10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ) : null}
@@ -246,7 +248,7 @@ function DuoCompanionFieldsView({
                       isLeapMonth: option.value === "lunar" ? values.isLeapMonth : false,
                     })
                   }
-                  className="flex items-center gap-1.5 text-[12px] text-[rgb(28_28_28/0.8)]"
+                  className="flex items-center gap-1.5 text-[12px] text-[#f0ebe3]"
                 >
                   <RadioMark checked={selected} />
                   {option.label}
@@ -268,7 +270,7 @@ function DuoCompanionFieldsView({
             type="button"
             aria-pressed={values.isLeapMonth}
             onClick={() => update({ isLeapMonth: !values.isLeapMonth })}
-            className="flex items-center gap-1.5 self-start text-[12px] text-[rgb(28_28_28/0.8)]"
+            className="flex items-center gap-1.5 self-start text-[12px] text-[rgb(240_235_227/0.85)]"
           >
             <RadioMark checked={values.isLeapMonth} />
             윤달
@@ -286,7 +288,7 @@ function DuoCompanionFieldsView({
             type="button"
             aria-pressed={unknown}
             onClick={() => update({ birthTimeUnknown: !unknown })}
-            className="flex items-center gap-1.5 text-[12px] text-[rgb(28_28_28/0.8)]"
+            className="flex items-center gap-1.5 text-[12px] text-[#f0ebe3]"
           >
             <RadioMark checked={unknown} />
             시간모름

@@ -7,8 +7,7 @@ import { getStoredAttribution } from "@/lib/client/attribution";
 import { trackFunnel } from "@/lib/client/funnel";
 import { clearPendingNewYear, loadPendingNewYear, savePendingNewYear } from "@/lib/client/inputStorage";
 import { type FateNaviThemeId, themeOf } from "@/lib/constants/fatenaviTheme";
-import { NEWYEAR_REPORT_PRICE, PRODUCT_NEWYEAR } from "@/lib/constants/newyear";
-import { formatPrice } from "@/lib/constants/service";
+import { PRODUCT_NEWYEAR } from "@/lib/constants/newyear";
 import {
   PREMIUM_RELATIONSHIP_STATUSES,
   analysisInputSchema,
@@ -105,7 +104,7 @@ export function NewYearConcernForm({ theme = "hanji" }: { theme?: FateNaviThemeI
   const ctaLabel = isPremium
     ? submitting
       ? "결제 준비 중"
-      : `${formatPrice(NEWYEAR_REPORT_PRICE)} 결제하기`
+      : "결제하기"
     : submitting
       ? "사주 풀이 중"
       : "다음 단계로";
