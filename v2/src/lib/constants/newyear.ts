@@ -35,7 +35,7 @@ export const NEWYEAR_ALLOWED_AMOUNTS = [NEWYEAR_REPORT_PRICE, NEWYEAR_REPORT_PRI
  * CTA 위 “N명 풀이 중” 표시.
  * 런칭 전 고정값. 서비스 오픈 후 실제 수치로 교체한다.
  */
-export const NEWYEAR_READING_COUNT_DISPLAY = 2314;
+export const NEWYEAR_READING_COUNT_DISPLAY = 11738;
 
 /** 배포 직전에 true로 켠다. false면 무료결과 결제 CTA·공통 checkout을 열지 않는다. */
 export const NEWYEAR_CHECKOUT_OPEN = false;
