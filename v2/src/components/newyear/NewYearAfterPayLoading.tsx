@@ -141,13 +141,6 @@ export function NewYearAfterPayLoading({
   const [phase, setPhase] = useState<Phase>("generating");
   const [step1, setStep1] = useState<StepStatus>("pending");
   const [step2, setStep2] = useState<StepStatus>("pending");
-  const [progress, setProgress] = useState<{
-    done: number;
-    total: number;
-    peerDone?: number;
-    peerTotal?: number;
-    duo?: boolean;
-  } | null>(null);
   const reportHref = demoReady
     ? "/FateNavi/report/sample"
     : `/FateNavi/report/${token}`;
@@ -223,8 +216,6 @@ export function NewYearAfterPayLoading({
             status?: string;
             paid?: boolean;
             reportReady?: boolean;
-            chaptersDone?: number;
-            chaptersTotal?: number;
             idleMs?: number;
             running?: boolean;
             duoPack?: boolean;
@@ -232,8 +223,6 @@ export function NewYearAfterPayLoading({
               token?: string;
               reportReady?: boolean;
               status?: string;
-              chaptersDone?: number;
-              chaptersTotal?: number;
               idleMs?: number;
               running?: boolean;
             } | null;
@@ -242,26 +231,6 @@ export function NewYearAfterPayLoading({
           if (data.reportReady) {
             markReady();
             return;
-          }
-
-          if (active && typeof data.chaptersDone === "number" && typeof data.chaptersTotal === "number") {
-            const next = {
-              done: data.chaptersDone,
-              total: data.chaptersTotal,
-              duo: Boolean(data.duoPack),
-              peerDone: typeof data.peer?.chaptersDone === "number" ? data.peer.chaptersDone : undefined,
-              peerTotal: typeof data.peer?.chaptersTotal === "number" ? data.peer.chaptersTotal : undefined,
-            };
-            setProgress((prev) =>
-              prev &&
-              prev.done === next.done &&
-              prev.total === next.total &&
-              prev.peerDone === next.peerDone &&
-              prev.peerTotal === next.peerTotal &&
-              prev.duo === next.duo
-                ? prev
-                : next,
-            );
           }
 
           const peerToken = data.peer?.token;
@@ -357,15 +326,7 @@ export function NewYearAfterPayLoading({
               <StepIcon status={step2} />
               <span className="ny-afterpay-step-label">사주 분석 및 리포트 생성</span>
               <span className="ny-afterpay-step-state">
-                {step2 === "done"
-                  ? "완료"
-                  : step2 === "active"
-                    ? progress && progress.total > 0
-                      ? progress.duo && typeof progress.peerDone === "number" && typeof progress.peerTotal === "number"
-                        ? `진행 중 본인 ${Math.min(progress.done, progress.total)}/${progress.total} · 상대 ${Math.min(progress.peerDone, progress.peerTotal)}/${progress.peerTotal}`
-                        : `진행 중 ${Math.min(progress.done, progress.total)}/${progress.total}장`
-                      : "진행 중"
-                    : "대기 중"}
+                {step2 === "done" ? "완료" : step2 === "active" ? "진행 중" : "대기 중"}
               </span>
             </li>
             <li className={`ny-afterpay-step${step3Class}`}>
