@@ -23,6 +23,11 @@ type AnalysisRow = {
   emailSentAt: number | null;
   emailError: string | null;
   reportError: string | null;
+  relationshipLabel: string;
+  job: string | null;
+  concernText: string | null;
+  chaptersDone: number;
+  chaptersTotal: number;
   birth: { solar: string; lunar: string; time: string };
 };
 
@@ -507,7 +512,7 @@ export function AdminDashboard({
               </label>
             </div>
             <div className={tone.tableWrap}>
-              <table className="w-full min-w-[64rem] border-collapse text-left text-sm">
+              <table className="w-full min-w-[84rem] border-collapse text-left text-sm">
                 <thead className={tone.thead}>
                   <tr>
                     <SortHeader
@@ -527,6 +532,10 @@ export function AdminDashboard({
                     <th className="px-3 py-2 font-normal">이름</th>
                     <th className="px-3 py-2 font-normal">양력</th>
                     <th className="px-3 py-2 font-normal">시간</th>
+                    <th className="px-3 py-2 font-normal">연애/결혼</th>
+                    <th className="px-3 py-2 font-normal">직업</th>
+                    <th className="px-3 py-2 font-normal">고민</th>
+                    <th className="px-3 py-2 font-normal">진행</th>
                     <th className="px-3 py-2 font-normal">유입</th>
                     <th className="px-3 py-2 font-normal">이메일</th>
                     <th className="px-3 py-2 font-normal">메일발송</th>
@@ -538,13 +547,18 @@ export function AdminDashboard({
                 <tbody>
                   {analysesTotal === 0 ? (
                     <tr>
-                      <td colSpan={11} className={`px-3 py-6 text-center ${tone.muted}`}>
+                      <td colSpan={15} className={`px-3 py-6 text-center ${tone.muted}`}>
                         아직 제출이 없습니다.
                       </td>
                     </tr>
                   ) : (
                     pageAnalyses.map((row) => {
                       const mail = formatEmailStatus(row);
+                      const resultHref = isNewYear ? `/FateNavi/result/${row.token}` : `/result/${row.token}`;
+                      const checkoutHref = isNewYear
+                        ? `/FateNavi/checkout/${row.token}`
+                        : `/checkout/${row.token}`;
+                      const reportHref = isNewYear ? `/FateNavi/report/${row.token}` : `/report/${row.token}`;
                       return (
                         <tr key={row.token} className={`${tone.rowBorder} align-top`}>
                           <td className={`whitespace-nowrap px-3 py-2 ${tone.muted}`}>
@@ -556,6 +570,26 @@ export function AdminDashboard({
                           <td className={`px-3 py-2 ${tone.ink}`}>{row.name}</td>
                           <td className={`whitespace-nowrap px-3 py-2 ${tone.muted}`}>{row.birth.solar}</td>
                           <td className={`whitespace-nowrap px-3 py-2 ${tone.muted}`}>{row.birth.time}</td>
+                          <td className={`whitespace-nowrap px-3 py-2 ${tone.muted}`}>
+                            {row.relationshipLabel || "—"}
+                          </td>
+                          <td
+                            className={`max-w-[8rem] px-3 py-2 break-keep ${tone.muted}`}
+                            title={row.job ?? undefined}
+                          >
+                            {row.job ?? "—"}
+                          </td>
+                          <td
+                            className={`max-w-[14rem] px-3 py-2 break-keep ${tone.muted}`}
+                            title={row.concernText ?? undefined}
+                          >
+                            <span className="line-clamp-3">{row.concernText ?? "—"}</span>
+                          </td>
+                          <td className={`whitespace-nowrap px-3 py-2 tabular-nums ${tone.muted}`}>
+                            {row.paidAt
+                              ? `${Math.min(row.chaptersDone, row.chaptersTotal)}/${row.chaptersTotal}장`
+                              : "—"}
+                          </td>
                           <td
                             className={`max-w-[10rem] px-3 py-2 break-keep ${tone.muted}`}
                             title={row.attributionLabel}
@@ -590,16 +624,18 @@ export function AdminDashboard({
                           </td>
                           <td className="px-3 py-2">
                             <div className="flex flex-col gap-1 text-xs">
-                              <a className={tone.link} href={`/result/${row.token}`}>
-                                결과
-                              </a>
+                              {!isNewYear ? (
+                                <a className={tone.link} href={resultHref}>
+                                  결과
+                                </a>
+                              ) : null}
                               {!row.paidAt && (
-                                <a className={tone.link} href={`/checkout/${row.token}`}>
+                                <a className={tone.link} href={checkoutHref}>
                                   결제
                                 </a>
                               )}
                               {row.paidAt && (
-                                <a className={tone.link} href={`/report/${row.token}`}>
+                                <a className={tone.link} href={reportHref}>
                                   리포트
                                 </a>
                               )}

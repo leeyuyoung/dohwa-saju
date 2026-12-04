@@ -1,4 +1,5 @@
 import { PRODUCT_NEWYEAR, productOf, type ProductId } from "@/lib/constants/newyear";
+import { isAiSajuChaptersReport } from "@/lib/server/ai/reportSchema.sajuChapters";
 import {
   buildFunnelSummary,
   funnelLabelsForProduct,
@@ -9,11 +10,39 @@ import {
 import { isAdminConfigured, requireAdminSession } from "@/lib/server/adminAuth";
 import { jsonError as fail } from "@/lib/server/http";
 import { getAnalysisStore, type Attribution } from "@/lib/server/store";
+import { relationshipLabel, type RelationshipStatus } from "@/lib/validation/analysisInput";
 
 function attributionLabel(attribution: Attribution | null | undefined) {
   if (!attribution) return "—";
   const parts = [attribution.utmSource, attribution.utmCampaign, attribution.utmContent].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : "—";
+}
+
+/** 운명내비 저장 시 연애/직업 라벨을 concern에 합쳐 둔 값을 다시 분리한다. */
+function parseConcernBlob(concern: string | null | undefined) {
+  if (!concern?.trim()) return { job: null as string | null, concernText: null as string | null };
+  const parts = concern
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  let job: string | null = null;
+  const rest: string[] = [];
+  for (const part of parts) {
+    if (part.startsWith("연애/결혼:")) continue;
+    if (part.startsWith("직업/직무:")) {
+      job = part.slice("직업/직무:".length).trim() || null;
+      continue;
+    }
+    rest.push(part);
+  }
+  return { job, concernText: rest.join("\n\n").trim() || null };
+}
+
+function chapterProgress(record: { report: unknown; concern: string | null }) {
+  return {
+    chaptersDone: isAiSajuChaptersReport(record.report) ? record.report.chapters.length : 0,
+    chaptersTotal: record.concern?.trim() ? 15 : 14,
+  };
 }
 
 export async function GET(request: Request) {
@@ -45,23 +74,37 @@ export async function GET(request: Request) {
   }
 
   const analyses = records.flatMap((record) => {
+    const parsed = parseConcernBlob(record.concern);
+    const progress = chapterProgress(record);
+    const relationship =
+      record.relationshipStatus != null
+        ? relationshipLabel(record.relationshipStatus as RelationshipStatus)
+        : "—";
+    const base = {
+      token: record.token,
+      product: productOf(record),
+      createdAt: record.createdAt,
+      name: record.name,
+      email: record.email,
+      phone: record.phone,
+      marketingOptIn: record.marketingOptIn,
+      attributionLabel: attributionLabel(record.attribution),
+      paidAt: record.paidAt,
+      status: record.status,
+      emailSentAt: record.emailSentAt,
+      emailError: record.emailError,
+      reportError: record.reportError,
+      relationshipLabel: relationship,
+      job: parsed.job,
+      concernText: parsed.concernText,
+      chaptersDone: progress.chaptersDone,
+      chaptersTotal: progress.chaptersTotal,
+    };
     try {
       const { solarDate, birthTime, lunarDate } = record.profile.calculation;
       return [
         {
-          token: record.token,
-          product: productOf(record),
-          createdAt: record.createdAt,
-          name: record.name,
-          email: record.email,
-          phone: record.phone,
-          marketingOptIn: record.marketingOptIn,
-          attributionLabel: attributionLabel(record.attribution),
-          paidAt: record.paidAt,
-          status: record.status,
-          emailSentAt: record.emailSentAt,
-          emailError: record.emailError,
-          reportError: record.reportError,
+          ...base,
           birth: {
             solar: `${solarDate.year}-${String(solarDate.month).padStart(2, "0")}-${String(solarDate.day).padStart(2, "0")}`,
             lunar: `${lunarDate.year}-${String(lunarDate.month).padStart(2, "0")}-${String(lunarDate.day).padStart(2, "0")}${lunarDate.isLeapMonth ? "(윤)" : ""}`,
@@ -75,19 +118,7 @@ export async function GET(request: Request) {
       console.error("[admin/overview] map record", record.token, error);
       return [
         {
-          token: record.token,
-          product: productOf(record),
-          createdAt: record.createdAt,
-          name: record.name,
-          email: record.email,
-          phone: record.phone,
-          marketingOptIn: record.marketingOptIn,
-          attributionLabel: attributionLabel(record.attribution),
-          paidAt: record.paidAt,
-          status: record.status,
-          emailSentAt: record.emailSentAt,
-          emailError: record.emailError,
-          reportError: record.reportError,
+          ...base,
           birth: { solar: "—", lunar: "—", time: "—" },
         },
       ];
