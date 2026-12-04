@@ -342,7 +342,7 @@ export function NewYearAfterPayLoading({
         <div className="ny-afterpay-divider" aria-hidden />
 
         <aside className="ny-afterpay-delivery">
-          <p className="ny-afterpay-delivery-title">최대 6시간 이내 이메일 발송</p>
+          <p className="ny-afterpay-delivery-title">1-2시간(최대 6시간) 이내 이메일 발송</p>
           <p className="ny-afterpay-delivery-copy">
             완성된 리포트는 입력하신 이메일로 보내드립니다.
           </p>
