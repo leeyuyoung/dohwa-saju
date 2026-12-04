@@ -58,6 +58,26 @@ export function PaymentReturn({ token, orderId }: { token: string; orderId: stri
   }, [token, orderId, router]);
 
   if (timedOut) {
+    if (newyear) {
+      return (
+        <div className="ny-afterpay">
+          <div className="ny-afterpay-panel">
+            <div className="ny-afterpay-intro">
+              <h1 className="ny-afterpay-title">결제 확인이 지연되고 있습니다</h1>
+              <p className="ny-afterpay-lead">
+                결제가 끝났다면 잠시 후 리포트 페이지에서 확인할 수 있어요.
+                <br />
+                이메일도 함께 확인해 주세요.
+              </p>
+            </div>
+            <div className="ny-afterpay-divider" aria-hidden />
+            <div className="flex w-full flex-col gap-3 px-1 pb-1">
+              <ButtonLink href={`/FateNavi/report/${token}`}>리포트 확인하기</ButtonLink>
+            </div>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-8 py-20 text-center">
         <div className="flex flex-col gap-3">
@@ -69,16 +89,53 @@ export function PaymentReturn({ token, orderId }: { token: string; orderId: stri
           </p>
         </div>
         <div className="flex w-full max-w-xs flex-col gap-3">
-          <ButtonLink
-            href={newyear ? `/FateNavi/report/${token}` : `/report/${token}`}
-          >
-            리포트 확인하기
+          <ButtonLink href={`/report/${token}`}>리포트 확인하기</ButtonLink>
+          <ButtonLink href={`/result/${token}`} variant="ghost">
+            결과로 돌아가기
           </ButtonLink>
-          {!newyear ? (
-            <ButtonLink href={`/result/${token}`} variant="ghost">
-              결과로 돌아가기
-            </ButtonLink>
-          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  if (newyear) {
+    return (
+      <div className="ny-afterpay">
+        <div className="ny-afterpay-panel">
+          <div className="ny-afterpay-intro">
+            <h1 className="ny-afterpay-title">결제를 확인하고 있습니다</h1>
+            <p className="ny-afterpay-lead">
+              확인이 끝나면 프리미엄 사주 풀이로 이어집니다.
+              <br />
+              이 화면을 닫지 말고 잠시만 기다려주세요.
+            </p>
+          </div>
+          <div className="ny-afterpay-divider" aria-hidden />
+          <section className="ny-afterpay-progress" aria-live="polite">
+            <div className="ny-afterpay-progress-head">
+              <span className="ny-afterpay-badge">진행 중</span>
+              <h2 className="ny-afterpay-progress-title">결제 확인</h2>
+            </div>
+            <ol className="ny-afterpay-steps">
+              <li className="ny-afterpay-step is-active">
+                <span className="ny-afterpay-step-icon" aria-hidden>
+                  <span className="ny-afterpay-step-icon-inner">
+                    <svg className="ny-afterpay-spinner" viewBox="0 0 20 20" fill="none">
+                      <circle cx="10" cy="10" r="8.25" stroke="currentColor" strokeWidth="1.25" opacity="0.28" />
+                      <path
+                        d="M10 1.75a8.25 8.25 0 0 1 8.25 8.25"
+                        stroke="currentColor"
+                        strokeWidth="1.25"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                </span>
+                <span className="ny-afterpay-step-label">결제 및 정보 확인</span>
+                <span className="ny-afterpay-step-state">확인 중</span>
+              </li>
+            </ol>
+          </section>
         </div>
       </div>
     );
@@ -90,9 +147,7 @@ export function PaymentReturn({ token, orderId }: { token: string; orderId: stri
       <div className="flex flex-col gap-3">
         <h1 className="font-serif text-2xl font-light">결제를 확인하고 있습니다</h1>
         <p className="text-sm leading-relaxed text-mist">
-          {newyear
-            ? "확인이 끝나면 프리미엄 사주 풀이로 이어집니다."
-            : "확인이 끝나면 당신의 도화력이 보여집니다."}
+          확인이 끝나면 당신의 도화력이 보여집니다.
           <br />
           이 화면을 닫지 말고 잠시만 기다려주세요.
         </p>

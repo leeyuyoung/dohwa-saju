@@ -35,7 +35,18 @@ export default async function PaymentReturnPage({ searchParams }: { searchParams
     </div>
   );
 
-  if (newyear) return <NewYearShell showFooter={false}>{body}</NewYearShell>;
+  if (newyear) {
+    return (
+      <NewYearShell
+        theme="premium"
+        tone="ink"
+        showFooter={false}
+        headerBanner="/images/fatenavi4/checkout-hero.jpg"
+      >
+        {body}
+      </NewYearShell>
+    );
+  }
   return (
     <PageShell showFooter={false}>
       {body}
