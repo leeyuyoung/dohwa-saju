@@ -530,7 +530,7 @@ export function AdminDashboard({
                       tone={tone}
                     />
                     <th className="px-3 py-2 font-normal">이름</th>
-                    <th className="px-3 py-2 font-normal">양력</th>
+                    <th className="px-3 py-2 font-normal">날짜</th>
                     <th className="px-3 py-2 font-normal">시간</th>
                     <th className="px-3 py-2 font-normal">연애/결혼</th>
                     <th className="px-3 py-2 font-normal">직업</th>
