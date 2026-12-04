@@ -143,6 +143,8 @@ export interface AnalysisStore {
   listStalledReportTokens(staleMs: number, limit: number): Promise<string[]>;
   createOrder(order: OrderRecord): Promise<void>;
   getOrder(orderId: string): Promise<OrderRecord | null>;
+  /** 토큰의 가장 최근 결제 완료 주문. 없으면 null. */
+  findLatestPaidOrderByToken(token: string): Promise<OrderRecord | null>;
   updateOrder(orderId: string, patch: OrderPatch): Promise<void>;
   /** createdBefore 이전에 만들어지고 끝내 결제되지 않은 주문을 지운다. */
   deleteStalePendingOrders(createdBefore: number): Promise<void>;

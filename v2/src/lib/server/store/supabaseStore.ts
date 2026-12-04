@@ -358,6 +358,15 @@ export class SupabaseAnalysisStore implements AnalysisStore {
     return rows[0] ? fromOrderRow(rows[0]) : null;
   }
 
+  async findLatestPaidOrderByToken(token: string) {
+    const response = await this.request(
+      `${ORDER_TABLE}?token=eq.${encodeURIComponent(token)}&status=eq.paid&select=*&order=approved_at.desc.nullslast,created_at.desc&limit=1`,
+      { method: "GET" },
+    );
+    const rows = (await response.json()) as OrderRow[];
+    return rows[0] ? fromOrderRow(rows[0]) : null;
+  }
+
   async updateOrder(orderId: string, patch: OrderPatch) {
     const row: Partial<OrderRow> = { updated_at: toIso(Date.now()) };
     if (patch.status !== undefined) row.status = patch.status;

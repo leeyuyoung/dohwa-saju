@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { FateNaviInitiateCheckoutPixel } from "@/components/analytics/FateNaviInitiateCheckoutPixel";
 import { useDuoCompanion } from "@/components/newyear/DuoCompanionFields";
 import { CheckoutExitModal } from "@/components/payment/CheckoutExitModal";
 import { CheckoutWidget } from "@/components/payment/CheckoutWidget";
@@ -50,9 +51,11 @@ export function PremiumCheckout({ token, backHref }: { token: string; backHref: 
   const selected = useMemo(() => PACKS.find((item) => item.id === pack) ?? PACKS[0], [pack]);
   const companion = useDuoCompanion();
   const savedAmount = selected.listPrice - selected.price;
+  const numItems = pack === "duo" ? 2 : 1;
 
   return (
     <div className="ny-premium-checkout">
+      <FateNaviInitiateCheckoutPixel token={token} value={selected.price} numItems={numItems} />
       <section className="ny-premium-checkout-top">
         <header className="ny-premium-checkout-bar">
           <button

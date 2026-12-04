@@ -115,6 +115,17 @@ export class MemoryAnalysisStore implements AnalysisStore {
     return order ? { ...order } : null;
   }
 
+  async findLatestPaidOrderByToken(token: string) {
+    let latest: OrderRecord | null = null;
+    for (const order of this.orders.values()) {
+      if (order.token !== token || order.status !== "paid") continue;
+      const score = order.approvedAt ?? order.createdAt;
+      const latestScore = latest ? (latest.approvedAt ?? latest.createdAt) : -1;
+      if (!latest || score > latestScore) latest = order;
+    }
+    return latest ? { ...latest } : null;
+  }
+
   async updateOrder(orderId: string, patch: OrderPatch) {
     const order = this.orders.get(orderId);
     if (!order) return;
