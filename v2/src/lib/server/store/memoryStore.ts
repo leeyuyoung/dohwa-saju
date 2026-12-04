@@ -148,7 +148,15 @@ export class MemoryAnalysisStore implements AnalysisStore {
     this.sweep();
     return [...this.records.values()]
       .sort((a, b) => b.createdAt - a.createdAt)
-      .map((record) => structuredClone(record));
+      .map((record) => {
+        const copy = structuredClone(record);
+        const chapters =
+          copy.report && typeof copy.report === "object" && Array.isArray((copy.report as { chapters?: unknown }).chapters)
+            ? (copy.report as { chapters: unknown[] }).chapters.length
+            : 0;
+        copy.reportChaptersDone = chapters;
+        return copy;
+      });
   }
 
   async trackFunnelEvent(event: FunnelEvent) {

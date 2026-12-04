@@ -58,6 +58,11 @@ export type AnalysisRecord = {
   profile: SajuProfile;
   report: StoredAiReport | null;
   /**
+   * report.chapters 길이. 목록 API는 report 본문을 빼므로 이 값으로 진행 장수를 본다.
+   * 없으면 0.
+   */
+  reportChaptersDone?: number;
+  /**
    * 유료 리포트 JSON/화면 포맷 버전. 생성 시점에 기록.
    * null은 레거시(미표기)로, 읽을 때 v1으로 취급한다.
    */

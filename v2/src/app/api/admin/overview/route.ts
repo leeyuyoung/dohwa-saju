@@ -38,9 +38,17 @@ function parseConcernBlob(concern: string | null | undefined) {
   return { job, concernText: rest.join("\n\n").trim() || null };
 }
 
-function chapterProgress(record: { report: unknown; concern: string | null }) {
+function chapterProgress(record: {
+  report: unknown;
+  concern: string | null;
+  reportChaptersDone?: number;
+}) {
+  const fromReport = isAiSajuChaptersReport(record.report) ? record.report.chapters.length : null;
+  const done =
+    fromReport ??
+    (typeof record.reportChaptersDone === "number" ? record.reportChaptersDone : 0);
   return {
-    chaptersDone: isAiSajuChaptersReport(record.report) ? record.report.chapters.length : 0,
+    chaptersDone: done,
     chaptersTotal: record.concern?.trim() ? 15 : 14,
   };
 }

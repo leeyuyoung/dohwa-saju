@@ -37,6 +37,8 @@ type Row = {
   attribution: AnalysisRecord["attribution"];
   profile: AnalysisRecord["profile"];
   report: AnalysisRecord["report"];
+  /** generated always — 읽기 전용. insert/update 본문에는 넣지 않는다. */
+  report_chapters_done?: number | null;
   report_version: number | null;
   paid_at: string | null;
   email_sent_at: string | null;
@@ -142,6 +144,14 @@ function toRow(record: AnalysisRecord): Row {
   };
 }
 
+function chaptersDoneOf(report: AnalysisRecord["report"], fallback?: number | null) {
+  if (typeof fallback === "number" && Number.isFinite(fallback)) return Math.max(0, fallback);
+  if (report && typeof report === "object" && Array.isArray((report as { chapters?: unknown }).chapters)) {
+    return (report as { chapters: unknown[] }).chapters.length;
+  }
+  return 0;
+}
+
 function fromRow(row: Row): AnalysisRecord {
   const stored = readStoredProfile(row.profile);
   return {
@@ -159,6 +169,7 @@ function fromRow(row: Row): AnalysisRecord {
     attribution: row.attribution ?? null,
     profile: stored.profile,
     report: row.report,
+    reportChaptersDone: chaptersDoneOf(row.report, row.report_chapters_done),
     reportVersion: row.report_version ?? null,
     paidAt: row.paid_at === null ? null : Date.parse(row.paid_at),
     emailSentAt: row.email_sent_at == null ? null : Date.parse(row.email_sent_at),
@@ -395,7 +406,7 @@ export class SupabaseAnalysisStore implements AnalysisStore {
   }
 
   async listAnalyses() {
-    // report 본문은 목록에 필요 없고 용량이 커서 빼 둔다. 관리자 목록용 컬럼만 가져온다.
+    // report 본문은 목록에 필요 없고 용량이 커서 빼 둔다. 장수는 generated 컬럼만 가져온다.
     const select = [
       "token",
       "status",
@@ -410,6 +421,7 @@ export class SupabaseAnalysisStore implements AnalysisStore {
       "attribution",
       "profile",
       "report_version",
+      "report_chapters_done",
       "paid_at",
       "email_sent_at",
       "email_error",
