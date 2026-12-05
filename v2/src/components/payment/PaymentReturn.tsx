@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { StickyFormCta } from "@/components/newyear/StickyFormCta";
 import { ButtonLink } from "@/components/ui/Button";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { trackKarrotPurchase } from "@/lib/client/karrotPixel";
@@ -71,10 +72,12 @@ export function PaymentReturn({ token, orderId }: { token: string; orderId: stri
               </p>
             </div>
             <div className="ny-afterpay-divider" aria-hidden />
-            <div className="flex w-full flex-col gap-3 px-1 pb-1">
-              <ButtonLink href={`/FateNavi/report/${token}`}>리포트 확인하기</ButtonLink>
-            </div>
           </div>
+          <StickyFormCta>
+            <a href={`/FateNavi/report/${token}`} className="ny-cta">
+              리포트 확인하기
+            </a>
+          </StickyFormCta>
         </div>
       );
     }
